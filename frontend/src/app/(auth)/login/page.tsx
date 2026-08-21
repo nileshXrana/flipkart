@@ -20,10 +20,11 @@ import { loginThunk } from '@/features/users/user.action';
 // types
 import { loginFormData } from '@/features/users/user.type';
 import Image from 'next/image';
+import { requestOtp, verifyOtp } from '@/services/auth.service';
 
 const loginSchema = z.object({
   email: z.string().email('Invalid email address'),
-  password: z.string().min(6, 'Password must be at least 6 characters'),
+  otp: z.optional(z.string().length(6, 'OTP must be 6 digits')),
 });
 
 
@@ -33,27 +34,35 @@ export default function LoginPage() {
   const [apiError, setApiError] = useState('');
   const [showPassword, setShowPassword] = useState(false);
 
-  const { register, handleSubmit, formState: { errors } } = useForm<loginFormData>({
+  const [showOtpField, setShowOtpField] = useState(false);
+
+  const { register, handleSubmit, formState: { errors } } = useForm({
     resolver: zodResolver(loginSchema),
-    defaultValues: {
-      email: '',
-      password: '',
-    }
+
   });
 
   const handleTogglePassword = () => {
     setShowPassword(!showPassword);
   };
 
-  const onSubmit = async (data: loginFormData) => {
+  const onSubmit = async (user: loginFormData) => {
     setApiError('');
     try {
-      const loggedInUser = await dispatch(loginThunk(data)).unwrap();
-      if (loggedInUser.role === 'admin') {
-        router.push('/admin');
-      } else {
-        router.push('/dashboard');
+      if (user.email && user.otp) {
+        const res = await verifyOtp(user.email, user.otp);
+        if (res.success) {
+          router.push('/');
+        }
+        setApiError(res.message);
+
       }
+      else if (user.email) {
+        const res = await requestOtp(user.email);
+        if (res.success) {
+          setShowOtpField(true);
+        }
+      }
+
     } catch (err: any) {
       setApiError(err);
     }
@@ -85,18 +94,33 @@ export default function LoginPage() {
         </Box>
         <Box className={styles.rightSection}>
           <Box sx={{ width: '100%' }}>
-            <TextField sx={{ width: '100%' }} id="standard-basic" label="Enter Email/Mobile number" variant="standard" />
-            <Typography sx={{ mt: '32px', fontSize: '12px', fontWeight: '400', color: 'rgba(46, 42, 42, 0.51)' }}>
-              By continuing, you agree to Flipkart's Terms of Use and Privacy Policy.
-            </Typography>
-            <Button type="submit" variant="contained" className={styles.submitButton} sx={{
-              mt: '16px', width: '100%', textTransform: 'none', fontSize: '16px', fontWeight: '600', backgroundColor: '#fb641b', height: '48px',
-              '&:hover': {
-                backgroundColor: '#fb641b',
-              },
-            }}>
-              Request OTP
-            </Button>
+
+            <form onSubmit={handleSubmit(onSubmit)}>
+
+              <TextField sx={{ width: '100%' }} id="standard-basic" label="Enter Email" variant="standard" {...register('email')} />
+              {errors.email && <Typography sx={{ color: 'red', fontSize: '12px', mt: '4px' }}>{errors.email.message}</Typography>}
+
+              <Typography sx={{ mt: '32px', fontSize: '12px', fontWeight: '400', color: 'rgba(46, 42, 42, 0.51)' }}>
+                By continuing, you agree to Flipkart's Terms of Use and Privacy Policy.
+              </Typography>
+
+              {showOtpField && (
+                <TextField sx={{ width: '100%', mt: '16px' }} id="standard-basic" label="Enter OTP" variant="standard" {...register('otp')} />
+              )}
+              {errors.otp && <Typography sx={{ color: 'red', fontSize: '12px', mt: '4px' }}>{errors.otp.message}</Typography>}
+
+              <Button type="submit" variant="contained" className={styles.submitButton} sx={{
+                mt: '16px', width: '100%', textTransform: 'none', fontSize: '16px', fontWeight: '600', backgroundColor: '#fb641b', height: '48px',
+                '&:hover': {
+                  backgroundColor: '#fb641b',
+                },
+              }}>
+                Request OTP
+              </Button>
+
+
+            </form>
+
           </Box>
           <Box>
             <Link href="/register" className={styles.link}>

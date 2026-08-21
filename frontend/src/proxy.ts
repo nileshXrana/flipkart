@@ -7,7 +7,7 @@ export function proxy(request: NextRequest) {
 
     if (token) {
         if (pathname === '/login' || pathname === '/register') {
-            return NextResponse.redirect(new URL('/dashboard', request.url));
+            return NextResponse.redirect(new URL('/', request.url));
         }
     } else {
         if (pathname === '/dashboard') {
