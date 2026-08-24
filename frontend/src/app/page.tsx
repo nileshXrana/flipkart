@@ -226,12 +226,52 @@ function HomeContent() {
         </Box>
       </Box>
 
-      <Box className={styles.categoryBar}>
+      <Swiper
+        modules={[Pagination]}
+        spaceBetween={0}
+        slidesPerView="auto"
+        onSwiper={(swiper) => console.log(swiper)}
+        onSlideChange={() => console.log("slide change")}
+      >
+        <SwiperSlide>
+          <Box
+            sx={{
+              fontWeight: selectedCategory === "" ? "bold" : "normal",
+              cursor: "pointer",
+              color: selectedCategory === "" ? "#2874f0" : "inherit",
+              whiteSpace: "nowrap",
+            }}
+            onClick={() => setSelectedCategory("")}
+          >
+            For You
+          </Box>
+        </SwiperSlide>
+        {categories.map((cat) => (
+          <SwiperSlide key={cat.id}>
+            <Box
+              component="span"
+              sx={{
+                fontWeight: selectedCategory === cat.id ? "bold" : "normal",
+                cursor: "pointer",
+                color: selectedCategory === cat.id ? "#2874f0" : "inherit",
+                whiteSpace: "nowrap",
+              }}
+              onClick={() => setSelectedCategory(cat.id)}
+            >
+              {cat.name}
+            </Box>
+          </SwiperSlide>
+        ))}
+        ...
+      </Swiper>
+
+      {/* <Box className={styles.categoryBar}>
         <Box
           sx={{
             fontWeight: selectedCategory === "" ? "bold" : "normal",
             cursor: "pointer",
             color: selectedCategory === "" ? "#2874f0" : "inherit",
+            whiteSpace: "nowrap",
           }}
           onClick={() => setSelectedCategory("")}
         >
@@ -244,13 +284,14 @@ function HomeContent() {
               fontWeight: selectedCategory === cat.id ? "bold" : "normal",
               cursor: "pointer",
               color: selectedCategory === cat.id ? "#2874f0" : "inherit",
+              whiteSpace: "nowrap",
             }}
             onClick={() => setSelectedCategory(cat.id)}
           >
             {cat.name}
           </Box>
         ))}
-      </Box>
+      </Box> */}
 
       <Box sx={{ p: "8px" }}>
         <Swiper
