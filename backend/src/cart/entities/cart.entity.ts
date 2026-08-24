@@ -13,20 +13,20 @@ import { CartItem } from './cart-item.entity';
 
 @Entity('carts')
 export class Cart {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ unique: true })
+  @Column({ name: 'user_id', unique: true })
   userId!: string;
 
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @OneToOne(() => User, { onDelete: 'CASCADE' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'user_id' })
   user!: User;
 
   @OneToMany(() => CartItem, (item) => item.cart, { cascade: true })

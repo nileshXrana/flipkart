@@ -9,43 +9,35 @@ import {
 } from 'typeorm';
 import { Cart } from './cart.entity';
 import { Product } from '../../products/entities/product.entity';
-import { ProductVariant } from '../../products/entities/product-variant.entity';
 
 @Entity('cart_items')
 export class CartItem {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({})
+  @Column({ name: 'cart_id' })
   cartId!: string;
 
-  @Column({})
+  @Column({ name: 'product_id' })
   productId!: string;
-
-  @Column({ nullable: true })
-  variantId?: string;
 
   @Column({ default: 1 })
   quantity!: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ name: 'unit_price', type: 'decimal', precision: 12, scale: 2 })
   unitPrice!: number;
 
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @ManyToOne(() => Cart, (cart) => cart.items, { onDelete: 'CASCADE' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'cart_id' })
   cart!: Cart;
 
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'product_id' })
   product!: Product;
-
-  @ManyToOne(() => ProductVariant, { onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({})
-  variant?: ProductVariant;
 }

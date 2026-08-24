@@ -8,35 +8,41 @@ import {
   Delete,
 } from '@nestjs/common';
 import { CartService } from './cart.service';
-import { CreateCartDto } from './dto/create-cart.dto';
-import { UpdateCartDto } from './dto/update-cart.dto';
 
 @Controller('cart')
 export class CartController {
   constructor(private readonly cartService: CartService) {}
 
-  @Post()
-  create(@Body() createCartDto: CreateCartDto) {
-    return this.cartService.create(createCartDto);
+  @Get('user/:userId')
+  findOne(@Param('userId') userId: string) {
+    return this.cartService.getOrCreateCart(userId);
   }
 
-  @Get()
-  findAll() {
-    return this.cartService.findAll();
+  @Post('add')
+  addToCart(
+    @Body() body: { userId: string; productId: string; quantity: number; unitPrice: number },
+  ) {
+    return this.cartService.addToCart(body.userId, body.productId, body.quantity, body.unitPrice);
   }
 
-  @Get(':id')
-  findOne(@Param('id') id: string) {
-    return this.cartService.findOne(+id);
+  @Patch('item/:itemId')
+  updateCartItem(
+    @Param('itemId') itemId: string,
+    @Body() body: { userId: string; quantity: number },
+  ) {
+    return this.cartService.updateCartItem(body.userId, itemId, body.quantity);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateCartDto: UpdateCartDto) {
-    return this.cartService.update(+id, updateCartDto);
+  @Delete('item/:itemId/user/:userId')
+  removeCartItem(
+    @Param('itemId') itemId: string,
+    @Param('userId') userId: string,
+  ) {
+    return this.cartService.removeCartItem(userId, itemId);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.cartService.remove(+id);
+  @Delete('clear/user/:userId')
+  clearCart(@Param('userId') userId: string) {
+    return this.cartService.clearCart(userId);
   }
 }

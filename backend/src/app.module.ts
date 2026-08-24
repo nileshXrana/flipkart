@@ -10,6 +10,7 @@ import { OrdersModule } from './orders/orders.module';
 import { CartModule } from './cart/cart.module';
 import { AuthModule } from './auth/auth.module';
 import { AddressesModule } from './addresses/addresses.module';
+import { Category } from './categories/entities/category.entity';
 
 @Module({
   imports: [
@@ -17,6 +18,7 @@ import { AddressesModule } from './addresses/addresses.module';
       isGlobal: true,
     }),
     TypeOrmModule.forRoot(AppDataSourceOptions),
+    TypeOrmModule.forFeature([Category]),
     UsersModule,
     ProductsModule,
     OrdersModule,
@@ -27,4 +29,4 @@ import { AddressesModule } from './addresses/addresses.module';
   controllers: [AppController],
   providers: [AppService],
 })
-export class AppModule { }
+export class AppModule {}

@@ -1,4 +1,4 @@
-import { MigrationInterface, QueryRunner, Table } from 'typeorm';
+import { MigrationInterface, QueryRunner, Table, TableForeignKey } from 'typeorm';
 
 export class CreatePasswordResets1724000004000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -41,9 +41,21 @@ export class CreatePasswordResets1724000004000 implements MigrationInterface {
       }),
       true,
     );
+
+    await queryRunner.createForeignKey(
+      'password_resets',
+      new TableForeignKey({
+        name: 'FK_PASSWORD_RESETS_USER',
+        columnNames: ['user_id'],
+        referencedColumnNames: ['id'],
+        referencedTableName: 'users',
+        onDelete: 'CASCADE',
+      }),
+    );
   }
 
   public async down(queryRunner: QueryRunner): Promise<void> {
+    await queryRunner.dropForeignKey('password_resets', 'FK_PASSWORD_RESETS_USER');
     await queryRunner.dropTable('password_resets');
   }
 }

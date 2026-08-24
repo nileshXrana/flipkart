@@ -8,24 +8,23 @@ import {
   UpdateDateColumn,
 } from 'typeorm';
 import {
-  AuthProviderEnum,
   UserRoleEnum,
   UserStatusEnum,
 } from '../../common/enums/erd.enums';
-import { UserProfile } from './user-profile.entity';
+import { CustomerProfile } from './customer-profile.entity';
+import { SellerProfile } from './seller-profile.entity';
 import { Address } from '../../addresses/entities/address.entity';
 import { Order } from '../../orders/entities/order.entity';
 
 @Entity('users')
 export class User {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
   @Column({ unique: true, nullable: true })
   email!: string;
 
   @Column({ unique: true, nullable: true, name: 'mobile_number' })
-
   mobileNumber?: string;
 
   @Column({ nullable: true })
@@ -51,20 +50,21 @@ export class User {
   @Column({ type: 'timestamp', nullable: true, name: 'last_login_at' })
   lastLoginAt?: Date;
 
-  @CreateDateColumn( {name: 'created_at'} )
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({name: 'updated_at'})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
-  @OneToOne(() => UserProfile, (profile) => profile.user)
-  profile!: UserProfile;
+  @OneToOne(() => CustomerProfile, (profile) => profile.user)
+  customerProfile!: CustomerProfile;
+
+  @OneToOne(() => SellerProfile, (profile) => profile.user)
+  sellerProfile!: SellerProfile;
 
   @OneToMany(() => Address, (address) => address.user)
   addresses!: Address[];
 
   @OneToMany(() => Order, (order) => order.customer)
   orders!: Order[];
-
-  
 }

@@ -1,23 +1,26 @@
 export interface loginFormData {
-    email: string;
-    otp?: string;
+  email: string;
+  password?: string;
 }
 
 export interface signupFormData {
-    email: string;
-    otp?: string;
+  email: string;
+  password?: string;
+  confirmPassword?: string;
+  role?: string;
+  mobileNumber?: string;
 }
 
 export interface user {
-    uuid: string;
-    email: string;
-    username: string;
-    password: string;
-    role: string;
+  id: string;
+  email: string;
+  role: string;
+  customerProfile?: any;
+  sellerProfile?: any;
 }
 
 export interface userState {
-    user: user | null;
-    loading: boolean;
-    error: any | null;
+  user: user | null;
+  loading: boolean;
+  error: any | null;
 }

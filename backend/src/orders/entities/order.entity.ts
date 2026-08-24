@@ -8,113 +8,61 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import {
-  OrderStatusEnum,
-  PaymentMethodEnum,
-  PaymentStatusEnum,
-} from '../../common/enums/erd.enums';
 import { User } from '../../users/entities/user.entity';
 import { OrderItem } from './order-item.entity';
 
 @Entity('orders')
 export class Order {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ length: 50, unique: true })
+  @Column({ name: 'order_number', unique: true })
   orderNumber!: string;
 
-  @Column({})
+  @Column({ name: 'customer_id' })
   customerId!: string;
 
-  @Column({
-    type: 'enum',
-    enum: OrderStatusEnum,
-    default: OrderStatusEnum.PENDING,
-  })
-  status!: OrderStatusEnum;
+  @Column({ default: 'pending' })
+  status!: string;
 
-  @Column({
-    type: 'enum',
-    enum: PaymentStatusEnum,
-    default: PaymentStatusEnum.PENDING,
-  })
-  paymentStatus!: PaymentStatusEnum;
+  @Column({ name: 'payment_status', default: 'pending' })
+  paymentStatus!: string;
 
-  @Column({
-    type: 'enum',
-    enum: PaymentMethodEnum,
-  })
-  paymentMethod!: PaymentMethodEnum;
+  @Column({ name: 'payment_method' })
+  paymentMethod!: string;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  subtotal!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  taxAmount!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  shippingAmount!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  discountAmount!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
+  @Column({ name: 'total_amount', type: 'decimal', precision: 12, scale: 2, default: 0 })
   totalAmount!: number;
 
-  @Column({ length: 50, nullable: true })
-  couponCode?: string;
-
-  @Column({ length: 200 })
+  @Column({ name: 'shipping_full_name' })
   shippingFullName!: string;
 
-  @Column({ length: 20 })
+  @Column({ name: 'shipping_mobile_number' })
   shippingMobileNumber!: string;
 
-  @Column({ length: 255 })
+  @Column({ name: 'shipping_address_line1' })
   shippingAddressLine1!: string;
 
-  @Column({ length: 255, nullable: true })
+  @Column({ name: 'shipping_address_line2', nullable: true })
   shippingAddressLine2?: string;
 
-  @Column({ length: 255, nullable: true })
-  shippingLandmark?: string;
-
-  @Column({ length: 100 })
+  @Column({ name: 'shipping_city' })
   shippingCity!: string;
 
-  @Column({ length: 100 })
+  @Column({ name: 'shipping_state' })
   shippingState!: string;
 
-  @Column({ length: 100 })
-  shippingCountry!: string;
-
-  @Column({ length: 20 })
+  @Column({ name: 'shipping_postal_code' })
   shippingPostalCode!: string;
 
-  @CreateDateColumn({})
-  placedAt!: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  confirmedAt?: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  shippedAt?: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  deliveredAt?: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  cancelledAt?: Date;
-
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @ManyToOne(() => User, (user) => user.orders, { onDelete: 'RESTRICT' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'customer_id' })
   customer!: User;
 
   @OneToMany(() => OrderItem, (item) => item.order, { cascade: true })

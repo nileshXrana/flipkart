@@ -5,19 +5,16 @@ import {
   Body,
   Patch,
   Param,
-  Delete,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
-import { CreateOrderDto } from './dto/create-order.dto';
-import { UpdateOrderDto } from './dto/update-order.dto';
 
 @Controller('orders')
 export class OrdersController {
   constructor(private readonly ordersService: OrdersService) {}
 
   @Post()
-  create(@Body() createOrderDto: CreateOrderDto) {
-    return this.ordersService.create(createOrderDto);
+  create(@Body() body: any) {
+    return this.ordersService.create(body.userId, body);
   }
 
   @Get()
@@ -27,16 +24,37 @@ export class OrdersController {
 
   @Get(':id')
   findOne(@Param('id') id: string) {
-    return this.ordersService.findOne(+id);
+    return this.ordersService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateOrderDto: UpdateOrderDto) {
-    return this.ordersService.update(+id, updateOrderDto);
+  @Get('customer/:customerId')
+  findCustomerOrders(@Param('customerId') customerId: string) {
+    return this.ordersService.findCustomerOrders(customerId);
   }
 
-  @Delete(':id')
-  remove(@Param('id') id: string) {
-    return this.ordersService.remove(+id);
+  @Get('seller/:sellerId')
+  findSellerOrders(@Param('sellerId') sellerId: string) {
+    return this.ordersService.findSellerOrders(sellerId);
+  }
+
+  @Get('seller/:sellerId/history')
+  findSellerHistory(@Param('sellerId') sellerId: string) {
+    return this.ordersService.findSellerHistory(sellerId);
+  }
+
+  @Patch(':id/status')
+  updateOrderStatus(
+    @Param('id') id: string,
+    @Body() body: { status: string },
+  ) {
+    return this.ordersService.updateOrderStatus(id, body.status);
+  }
+
+  @Post(':id/cancel')
+  cancelOrder(
+    @Param('id') id: string,
+    @Body() body: { role: string },
+  ) {
+    return this.ordersService.cancelOrder(id, body.role);
   }
 }

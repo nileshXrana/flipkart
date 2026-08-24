@@ -7,85 +7,54 @@ import {
   PrimaryGeneratedColumn,
   UpdateDateColumn,
 } from 'typeorm';
-import { OrderItemStatusEnum } from '../../common/enums/erd.enums';
 import { Order } from './order.entity';
 import { Product } from '../../products/entities/product.entity';
-import { ProductVariant } from '../../products/entities/product-variant.entity';
 import { User } from '../../users/entities/user.entity';
 
 @Entity('order_items')
 export class OrderItem {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({})
+  @Column({ name: 'order_id' })
   orderId!: string;
 
-  @Column({})
+  @Column({ name: 'product_id' })
   productId!: string;
 
-  @Column({})
-  vendorId!: string;
+  @Column({ name: 'seller_id' })
+  sellerId!: string;
 
-  @Column({ nullable: true })
-  variantId?: string;
-
-  @Column({ length: 255 })
+  @Column({ name: 'product_name' })
   productName!: string;
-
-  @Column({ length: 100, nullable: true })
-  sku?: string;
 
   @Column()
   quantity!: number;
 
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ name: 'unit_price', type: 'decimal', precision: 12, scale: 2 })
   unitPrice!: number;
 
-  @Column({ type: 'decimal', precision: 5, scale: 2, default: 0 })
-  taxRate!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  taxAmount!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2, default: 0 })
-  discountAmount!: number;
-
-  @Column({ type: 'decimal', precision: 12, scale: 2 })
+  @Column({ name: 'total_amount', type: 'decimal', precision: 12, scale: 2 })
   totalAmount!: number;
 
-  @Column({
-    type: 'enum',
-    enum: OrderItemStatusEnum,
-    default: OrderItemStatusEnum.PENDING,
-  })
-  status!: OrderItemStatusEnum;
+  @Column({ default: 'pending' })
+  status!: string;
 
-  @Column({ type: 'timestamp', nullable: true })
-  cancelledAt?: Date;
-
-  @Column({ type: 'timestamp', nullable: true })
-  deliveredAt?: Date;
-
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @ManyToOne(() => Order, (order) => order.items, { onDelete: 'CASCADE' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'order_id' })
   order!: Order;
 
   @ManyToOne(() => Product, { onDelete: 'RESTRICT' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'product_id' })
   product!: Product;
 
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
-  @JoinColumn({})
-  vendor!: User;
-
-  @ManyToOne(() => ProductVariant, { onDelete: 'SET NULL', nullable: true })
-  @JoinColumn({})
-  variant?: ProductVariant;
+  @JoinColumn({ name: 'seller_id' })
+  seller!: User;
 }

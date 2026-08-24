@@ -1,26 +1,140 @@
-import { Injectable } from '@nestjs/common';
-import { CreateProductDto } from './dto/create-product.dto';
-import { UpdateProductDto } from './dto/update-product.dto';
+import { Injectable, NotFoundException } from '@nestjs/common';
+import { InjectRepository } from '@nestjs/typeorm';
+import { Repository } from 'typeorm';
+import { Product } from './entities/product.entity';
+import { ProductImage } from './entities/product-image.entity';
+import { Wishlist } from './entities/wishlist.entity';
 
 @Injectable()
 export class ProductsService {
-  create(createProductDto: CreateProductDto) {
-    return 'This action adds a new product';
+  constructor(
+    @InjectRepository(Product)
+    private readonly productRepository: Repository<Product>,
+    @InjectRepository(ProductImage)
+    private readonly productImageRepository: Repository<ProductImage>,
+    @InjectRepository(Wishlist)
+    private readonly wishlistRepository: Repository<Wishlist>,
+  ) {}
+
+  async create(data: any) {
+    const product = this.productRepository.create({
+      sellerId: data.sellerId,
+      categoryId: data.categoryId,
+      title: data.title,
+      description: data.description,
+      price: data.price,
+      stockQuantity: data.stockQuantity || 0,
+      status: data.status || 'draft',
+    });
+    await this.productRepository.save(product);
+
+    if (data.images && data.images.length > 0) {
+      const imgEntities = data.images.map((url: string, index: number) => {
+        return this.productImageRepository.create({
+          productId: product.id,
+          imageUrl: url,
+          sortOrder: index + 1,
+          isPrimary: index === 0,
+        });
+      });
+      await this.productImageRepository.save(imgEntities);
+    }
+    return this.findOne(product.id);
   }
 
-  findAll() {
-    return `This action returns all products`;
+  async findAll(query: any) {
+    const { search, categoryId, sellerId, status, page = 1, limit = 20 } = query;
+    const skip = (page - 1) * limit;
+
+    const qb = this.productRepository
+      .createQueryBuilder('product')
+      .leftJoinAndSelect('product.images', 'images')
+      .leftJoinAndSelect('product.category', 'category')
+      .leftJoinAndSelect('product.seller', 'seller')
+      .skip(skip)
+      .take(limit)
+      .orderBy('product.createdAt', 'DESC');
+
+    if (status) {
+      qb.andWhere('product.status = :status', { status });
+    }
+    if (categoryId) {
+      qb.andWhere('product.categoryId = :categoryId', { categoryId });
+    }
+    if (sellerId) {
+      qb.andWhere('product.sellerId = :sellerId', { sellerId });
+    }
+    if (search) {
+      qb.andWhere(
+        '(product.title ILIKE :search OR product.description ILIKE :search)',
+        { search: `%${search}%` },
+      );
+    }
+
+    const [data, total] = await qb.getManyAndCount();
+    return {
+      data,
+      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+    };
   }
 
-  findOne(id: number) {
-    return `This action returns a #${id} product`;
+  async findOne(id: string) {
+    const product = await this.productRepository.findOne({
+      where: { id },
+      relations: { images: true, category: true, seller: { sellerProfile: true } },
+    });
+    if (!product) throw new NotFoundException('Product not found');
+    return product;
   }
 
-  update(id: number, updateProductDto: UpdateProductDto) {
-    return `This action updates a #${id} product`;
+  async update(id: string, data: any) {
+    const product = await this.findOne(id);
+    Object.assign(product, {
+      categoryId: data.categoryId,
+      title: data.title,
+      description: data.description,
+      price: data.price,
+      stockQuantity: data.stockQuantity,
+      status: data.status,
+    });
+    await this.productRepository.save(product);
+
+    if (data.images) {
+      await this.productImageRepository.delete({ productId: id });
+      const imgEntities = data.images.map((url: string, index: number) => {
+        return this.productImageRepository.create({
+          productId: id,
+          imageUrl: url,
+          sortOrder: index + 1,
+          isPrimary: index === 0,
+        });
+      });
+      await this.productImageRepository.save(imgEntities);
+    }
+    return this.findOne(id);
   }
 
-  remove(id: number) {
-    return `This action removes a #${id} product`;
+  async remove(id: string) {
+    await this.productRepository.delete(id);
+    return { success: true };
+  }
+
+  async addToWishlist(userId: string, productId: string) {
+    const existing = await this.wishlistRepository.findOne({ where: { userId, productId } });
+    if (existing) return existing;
+    const wishlist = this.wishlistRepository.create({ userId, productId });
+    return await this.wishlistRepository.save(wishlist);
+  }
+
+  async removeFromWishlist(userId: string, productId: string) {
+    await this.wishlistRepository.delete({ userId, productId });
+    return { success: true };
+  }
+
+  async getWishlist(userId: string) {
+    return await this.wishlistRepository.find({
+      where: { userId },
+      relations: { product: { images: true } },
+    });
   }
 }

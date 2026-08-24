@@ -9,15 +9,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
-import { FindAllQueryDto } from './dto/query-user.dto';
-import { UpdateUserProfileDto } from './dto/update-user-profile.dto';
 
 @Controller('users')
 export class UsersController {
-  constructor(private readonly usersService: UsersService) { }
+  constructor(private readonly usersService: UsersService) {}
 
   @Get()
-  findAll(@Query() query: FindAllQueryDto) {
+  findAll(@Query() query: any) {
     return this.usersService.findAll(query);
   }
 
@@ -26,9 +24,28 @@ export class UsersController {
     return this.usersService.findOne(id);
   }
 
-  @Patch(':id')
-  update(@Param('id') id: string, @Body() updateUserDto: UpdateUserProfileDto) {
-    return this.usersService.updateFullProfile(id, updateUserDto);
+  @Patch('customer/:id')
+  updateCustomer(
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.usersService.updateCustomerProfile(id, body);
+  }
+
+  @Patch('seller/:id')
+  updateSeller(
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.usersService.updateSellerProfile(id, body);
+  }
+
+  @Patch(':id/status')
+  updateStatus(
+    @Param('id') id: string,
+    @Body() body: { status: any },
+  ) {
+    return this.usersService.update(id, { status: body.status });
   }
 
   @Delete(':id')

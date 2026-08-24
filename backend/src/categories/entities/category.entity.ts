@@ -11,10 +11,10 @@ import {
 
 @Entity('categories')
 export class Category {
-  @PrimaryGeneratedColumn()
+  @PrimaryGeneratedColumn('uuid')
   id!: string;
 
-  @Column({ nullable: true })
+  @Column({ name: 'parent_id', nullable: true })
   parentId?: string;
 
   @Column({ length: 150 })
@@ -26,22 +26,22 @@ export class Category {
   @Column({ type: 'text', nullable: true })
   description?: string;
 
-  @Column({ length: 500, nullable: true })
+  @Column({ name: 'image_url', length: 500, nullable: true })
   imageUrl?: string;
 
-  @Column({ default: true })
+  @Column({ name: 'is_active', default: true })
   isActive!: boolean;
 
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @ManyToOne(() => Category, (category) => category.subcategories, {
     onDelete: 'SET NULL',
   })
-  @JoinColumn({name: 'parent_id'})
+  @JoinColumn({ name: 'parent_id' })
   parentCategory?: Category;
 
   @OneToMany(() => Category, (category) => category.parentCategory)

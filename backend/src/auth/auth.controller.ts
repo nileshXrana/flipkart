@@ -4,51 +4,42 @@ import {
   HttpCode,
   HttpStatus,
   Post,
+  Get,
+  Req,
+  UseGuards,
   Res,
 } from '@nestjs/common';
 import type { Response } from 'express';
-import { CreateUserDto } from '../users/dto/create-user.dto';
-import { RequestOtpDto } from './dto/request-otp.dto';
-import { ResendOtpDto } from './dto/resend-otp.dto';
-import { VerifyOtpDto } from './dto/verify-otp.dto';
 import { AuthService } from './services/auth.service';
+import { JwtAuthGuard } from '../common/guards/jwt-auth.guard';
 
 @Controller('auth')
 export class AuthController {
-  constructor(private readonly authService: AuthService) { }
-
-  @Post('request-otp')
-  @HttpCode(HttpStatus.OK)
-  async requestOtp(@Body() requestOtpDto: RequestOtpDto) {
-    return this.authService.requestOtp(requestOtpDto);
-  }
-
-  @Post('verify-otp')
-  @HttpCode(HttpStatus.OK)
-  async verifyOtp(
-    @Body() verifyOtpDto: VerifyOtpDto,
-    @Res({ passthrough: true }) response: Response,
-  ) {
-    return this.authService.verifyOtp(verifyOtpDto, response);
-  }
-
-  @Post('resend-otp')
-  @HttpCode(HttpStatus.OK)
-  async resendOtp(@Body() resendOtpDto: ResendOtpDto) {
-    return this.authService.resendOtp(resendOtpDto);
-  }
+  constructor(private readonly authService: AuthService) {}
 
   @Post('register')
-  async register(@Body() createUserDto: CreateUserDto) {
-    return this.authService.register(createUserDto);
+  async register(@Body() body: any) {
+    return this.authService.register(body);
   }
 
   @Post('login')
   @HttpCode(HttpStatus.OK)
   async login(
-    @Body() body: { email: string; password: string },
+    @Body() body: any,
     @Res({ passthrough: true }) response: Response,
   ) {
     return this.authService.login(body.email, body.password, response);
+  }
+
+  @Post('logout')
+  @HttpCode(HttpStatus.OK)
+  async logout(@Res({ passthrough: true }) response: Response) {
+    return this.authService.logout(response);
+  }
+
+  @Get('me')
+  @UseGuards(JwtAuthGuard)
+  async getMe(@Req() req: any) {
+    return req.user;
   }
 }
