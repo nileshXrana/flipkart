@@ -18,6 +18,11 @@ const nextConfig: NextConfig = {
         protocol: 'https',
         hostname: 'rukminim2.flixcart.com',
         pathname: '/**', // Allows all paths under this domain
+      },
+      {
+        protocol: 'https',
+        hostname: 'res.cloudinary.com',
+        pathname: '/**', // Allows all paths under this domain
       }
     ],
   },

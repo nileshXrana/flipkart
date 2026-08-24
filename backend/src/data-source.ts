@@ -13,7 +13,7 @@ export const AppDataSourceOptions: DataSourceOptions & SeederOptions = {
     logging: false,
     entities: [__dirname + '/**/entities/*.entity{.ts,.js}'],
     migrations: [__dirname + '/database/migrations/*{.ts,.js}'],
-    seeds: [],
+    seeds: [__dirname + '/database/seeds/*{.ts,.js}'],
 };
 
 export const AppDataSource = new DataSource(AppDataSourceOptions);

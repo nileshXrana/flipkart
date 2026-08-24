@@ -85,7 +85,6 @@
     display: flex;
     gap: 15px;
     align-items: center;
-
 }
 
 .categoryBar {
@@ -95,9 +94,11 @@
     border-top: 1px solid #E0E0E0;
     border-bottom: 1px solid #E0E0E0;
     display: flex;
+    gap: 15px;
     justify-content: space-between;
     align-items: center;
-    font-size: 14px;
+    font-size: 12px;
+    overflow-x: auto;
    
 }
 
@@ -118,5 +119,5 @@
 }
 
 .bannerImage {
-    border-radius: 20px; 
+    border-radius: 20px;
 }

@@ -11,6 +11,7 @@ import { CartModule } from './cart/cart.module';
 import { AuthModule } from './auth/auth.module';
 import { AddressesModule } from './addresses/addresses.module';
 import { Category } from './categories/entities/category.entity';
+import { CategoriesModule } from './categories/categories.module';
 
 @Module({
   imports: [
@@ -25,6 +26,7 @@ import { Category } from './categories/entities/category.entity';
     CartModule,
     AuthModule,
     AddressesModule,
+    CategoriesModule,
   ],
   controllers: [AppController],
   providers: [AppService],

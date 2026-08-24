@@ -34,7 +34,7 @@ export class ProductsService {
           productId: product.id,
           imageUrl: url,
           sortOrder: index + 1,
-          isPrimary: index === 0,
+         isPrimary: index === 0,
         });
       });
       await this.productImageRepository.save(imgEntities);
