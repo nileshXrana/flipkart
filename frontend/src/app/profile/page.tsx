@@ -5,7 +5,8 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Box, Button, Typography, Card, CardContent, TextField, Radio, RadioGroup, FormControlLabel, FormControl, FormLabel, Alert, CircularProgress } from '@mui/material';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getUserById, updateCustomerProfile } from '@/services/user.service';
+import { getAddresses, createAddress, deleteAddress } from '@/services/address.service';
 
 function ProfileContent() {
   const router = useRouter();
@@ -44,8 +45,8 @@ function ProfileContent() {
       return;
     }
     try {
-      const userRes = await axios.get(`http://localhost:8000/users/${actualUser.id}`);
-      const customerProf = userRes.data?.customerProfile || {};
+      const userRes = await getUserById(actualUser.id);
+      const customerProf = userRes?.customerProfile || {};
       setProfile({
         firstName: customerProf.firstName || '',
         lastName: customerProf.lastName || '',
@@ -54,8 +55,8 @@ function ProfileContent() {
         profilePictureUrl: customerProf.profilePictureUrl || '',
       });
 
-      const addrRes = await axios.get(`http://localhost:8000/addresses/user/${actualUser.id}`);
-      setAddresses(addrRes.data || []);
+      const addrRes = await getAddresses(actualUser.id);
+      setAddresses(addrRes || []);
     } catch {}
     setLoading(false);
   }, [actualUser]);
@@ -68,7 +69,7 @@ function ProfileContent() {
     e.preventDefault();
     if (!actualUser?.id) return;
     try {
-      await axios.patch(`http://localhost:8000/users/customer/${actualUser.id}`, profile);
+      await updateCustomerProfile(actualUser.id, profile);
       alert('Profile updated successfully');
       fetchProfileAndAddresses();
     } catch {}
@@ -78,7 +79,7 @@ function ProfileContent() {
     e.preventDefault();
     if (!actualUser?.id) return;
     try {
-      await axios.post('http://localhost:8000/addresses', {
+      await createAddress({
         ...newAddress,
         userId: actualUser.id,
       });
@@ -99,7 +100,7 @@ function ProfileContent() {
 
   const handleDeleteAddress = async (id: string) => {
     try {
-      await axios.delete(`http://localhost:8000/addresses/${id}`);
+      await deleteAddress(id);
       fetchProfileAndAddresses();
     } catch {}
   };

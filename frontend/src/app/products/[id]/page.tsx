@@ -7,7 +7,9 @@ import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
 import FavoriteIcon from '@mui/icons-material/Favorite';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getProductById, getWishlist, addToWishlist, removeFromWishlist } from '@/services/product.service';
+import { addToCart } from '@/services/cart.service';
+import { getAddresses } from '@/services/address.service';
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -24,18 +26,18 @@ export default function ProductDetailPage() {
 
   React.useEffect(() => {
     setLoading(true);
-    axios.get(`http://localhost:8000/products/${prodId}`)
-      .then(res => {
-        setProduct(res.data);
-        setActiveImage(res.data.images?.[0]?.imageUrl || 'https://via.placeholder.com/350');
+    getProductById(prodId)
+      .then(data => {
+        setProduct(data);
+        setActiveImage(data.images?.[0]?.imageUrl || 'https://via.placeholder.com/350');
       })
       .catch(() => {})
       .finally(() => setLoading(false));
 
     if (actualUser?.id) {
-      axios.get(`http://localhost:8000/products/wishlist/user/${actualUser.id}`)
+      getWishlist(actualUser.id)
         .then(res => {
-          const list = res.data || [];
+          const list = res || [];
           const found = list.some((item: any) => item.productId === prodId);
           setInWishlist(found);
         })
@@ -50,13 +52,10 @@ export default function ProductDetailPage() {
     }
     try {
       if (inWishlist) {
-        await axios.delete(`http://localhost:8000/products/wishlist/${actualUser.id}/${prodId}`);
+        await removeFromWishlist(actualUser.id, prodId);
         setInWishlist(false);
       } else {
-        await axios.post('http://localhost:8000/products/wishlist', {
-          userId: actualUser.id,
-          productId: prodId,
-        });
+        await addToWishlist(actualUser.id, prodId);
         setInWishlist(true);
       }
     } catch {}
@@ -68,7 +67,7 @@ export default function ProductDetailPage() {
       return;
     }
     try {
-      await axios.post('http://localhost:8000/cart/add', {
+      await addToCart({
         userId: actualUser.id,
         productId: prodId,
         quantity,
@@ -84,8 +83,8 @@ export default function ProductDetailPage() {
       return;
     }
     try {
-      const res = await axios.get(`http://localhost:8000/addresses/user/${actualUser.id}`);
-      const addresses = res.data || [];
+      const res = await getAddresses(actualUser.id);
+      const addresses = res || [];
       if (addresses.length === 0) {
         router.push('/profile?error=address_required');
       } else {

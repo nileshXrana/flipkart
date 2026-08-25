@@ -21,9 +21,12 @@ import {
   TextField,
   MenuItem,
 } from "@mui/material";
-import axios from "axios";
 import { getUserThunk } from "@/features/users/user.action";
 import { useAppDispatch, useAppSelector } from "@/store";
+import { getProducts, createProduct, updateProduct, deleteProduct } from "@/services/product.service";
+import { getCategories } from "@/services/category.service";
+import { getSellerOrders, getSellerHistory, updateOrderStatus } from "@/services/order.service";
+import { logout } from "@/services/auth.service";
 import UploadButton from "@/components/UploadButton";
 import Image from "next/image";
 
@@ -66,13 +69,11 @@ export default function SellerDashboardPage() {
     }
     setLoading(true);
     try {
-      const prodRes = await axios.get(
-        `http://localhost:8000/products?sellerId=${actualUser.id}`,
-      );
-      setProducts(prodRes.data?.data || []);
+      const prodRes = await getProducts({ sellerId: actualUser.id });
+      setProducts(prodRes?.data || []);
 
-      const catRes = await axios.get("http://localhost:8000/categories");
-      const catList = catRes.data?.data || [];
+      const catRes = await getCategories();
+      const catList = catRes?.data || [];
       setCategories(catList);
       if (categories.length > 0 && !productForm.categoryId) {
         setProductForm((prev: any) => ({
@@ -81,15 +82,11 @@ export default function SellerDashboardPage() {
         }));
       }
 
-      const ordRes = await axios.get(
-        `http://localhost:8000/orders/seller/${actualUser.id}`,
-      );
-      setOrders(ordRes.data || []);
+      const ordRes = await getSellerOrders(actualUser.id);
+      setOrders(ordRes || []);
 
-      const earnRes = await axios.get(
-        `http://localhost:8000/orders/seller/${actualUser.id}/history`,
-      );
-      // setEarnings(earnRes.data || []);
+      const earnRes = await getSellerHistory(actualUser.id);
+      // setEarnings(earnRes || []);
     } catch {}
     setLoading(false);
   }, [actualUser, productForm.categoryId]);
@@ -115,12 +112,9 @@ export default function SellerDashboardPage() {
       console.log(payload);
 
       if (isEditing && productForm.id) {
-        await axios.patch(
-          `http://localhost:8000/products/${productForm.id}`,
-          payload,
-        );
+        await updateProduct(productForm.id, payload);
       } else {
-        await axios.post("http://localhost:8000/products", payload);
+        await createProduct(payload);
       }
 
       setProductForm({
@@ -154,7 +148,7 @@ export default function SellerDashboardPage() {
 
   const handleDeleteProduct = async (id: string) => {
     try {
-      await axios.delete(`http://localhost:8000/products/${id}`);
+      await deleteProduct(id);
       fetchData();
     } catch {}
   };
@@ -164,7 +158,7 @@ export default function SellerDashboardPage() {
     newStatus: string,
   ) => {
     try {
-      await axios.patch(`http://localhost:8000/orders/${orderId}/status`, {
+      await updateOrderStatus(orderId, {
         status: newStatus,
         role: "seller",
       });
@@ -223,7 +217,7 @@ export default function SellerDashboardPage() {
         <Button
           color="inherit"
           onClick={async () => {
-            await axios.post("http://localhost:8000/auth/logout");
+            await logout();
             router.push("/seller/login");
           }}
         >

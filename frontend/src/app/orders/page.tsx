@@ -5,7 +5,7 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Box, Button, Typography, Card, CardContent, CircularProgress, Step, Stepper, StepLabel, Alert } from '@mui/material';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getCustomerOrders, cancelOrder } from '@/services/order.service';
 
 function OrdersContent() {
   const router = useRouter();
@@ -23,9 +23,9 @@ function OrdersContent() {
       setLoading(false);
       return;
     }
-    axios.get(`http://localhost:8000/orders/customer/${actualUser.id}`)
+    getCustomerOrders(actualUser.id)
       .then(res => {
-        setOrders(res.data || []);
+        setOrders(res || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -37,9 +37,7 @@ function OrdersContent() {
 
   const handleCancelOrder = async (orderId: string) => {
     try {
-      await axios.post(`http://localhost:8000/orders/${orderId}/cancel`, {
-        role: 'customer',
-      });
+      await cancelOrder(orderId, 'customer');
       fetchOrders();
     } catch (err: any) {
       alert(err.response?.data?.message || 'Failed to cancel order');

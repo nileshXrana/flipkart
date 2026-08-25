@@ -5,7 +5,10 @@ import { useRouter, useSearchParams } from 'next/navigation';
 import { Box, Button, Typography, Card, CardContent, CircularProgress, Radio, RadioGroup, FormControlLabel } from '@mui/material';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getAddresses } from '@/services/address.service';
+import { getProductById } from '@/services/product.service';
+import { getCart, clearCart } from '@/services/cart.service';
+import { createOrder } from '@/services/order.service';
 
 function CheckoutContent() {
   const router = useRouter();
@@ -29,21 +32,21 @@ function CheckoutContent() {
       return;
     }
 
-    const fetchAddresses = axios.get(`http://localhost:8000/addresses/user/${actualUser.id}`);
+    const fetchAddresses = getAddresses(actualUser.id);
     
     let fetchItemsPromise;
     if (prodId) {
-      fetchItemsPromise = axios.get(`http://localhost:8000/products/${prodId}`).then(res => [{
-        productId: res.data.id,
-        sellerId: res.data.sellerId,
-        productName: res.data.title,
+      fetchItemsPromise = getProductById(prodId).then(data => [{
+        productId: data.id,
+        sellerId: data.sellerId,
+        productName: data.title,
         quantity: qtyVal,
-        unitPrice: Number(res.data.price),
-        product: res.data,
+        unitPrice: Number(data.price),
+        product: data,
       }]);
     } else {
-      fetchItemsPromise = axios.get(`http://localhost:8000/cart/user/${actualUser.id}`).then(res => {
-        return (res.data?.items || []).map((item: any) => ({
+      fetchItemsPromise = getCart(actualUser.id).then(data => {
+        return (data?.items || []).map((item: any) => ({
           productId: item.productId,
           sellerId: item.product.sellerId,
           productName: item.product.title,
@@ -55,10 +58,9 @@ function CheckoutContent() {
     }
 
     Promise.all([fetchAddresses, fetchItemsPromise])
-      .then(([addrRes, items]) => {
-        const addrList = addrRes.data || [];
-        setAddresses(addrList);
-        if (addrList.length > 0) {
+      .then(([addrList, items]) => {
+        setAddresses(addrList || []);
+        if (addrList && addrList.length > 0) {
           const defaultAddr = addrList.find((a: any) => a.isDefault) || addrList[0];
           setSelectedAddress(defaultAddr.id);
         } else {
@@ -79,7 +81,7 @@ function CheckoutContent() {
     const totalAmount = checkoutItems.reduce((acc, item) => acc + (item.unitPrice * item.quantity), 0);
 
     try {
-      await axios.post('http://localhost:8000/orders', {
+      await createOrder({
         userId: actualUser.id,
         shippingFullName: address.fullName,
         shippingMobileNumber: address.mobileNumber,
@@ -100,7 +102,7 @@ function CheckoutContent() {
       });
 
       if (!prodId) {
-        await axios.delete(`http://localhost:8000/cart/clear/user/${actualUser.id}`);
+        await clearCart(actualUser.id);
       }
 
       router.push('/orders?success=true');

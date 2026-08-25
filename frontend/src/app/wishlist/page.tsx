@@ -6,7 +6,7 @@ import { Box, Button, Typography, Grid, Card, CardContent, CircularProgress } fr
 import DeleteIcon from '@mui/icons-material/Delete';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getWishlist, removeFromWishlist } from '@/services/product.service';
 
 export default function WishlistPage() {
   const router = useRouter();
@@ -21,9 +21,9 @@ export default function WishlistPage() {
       setLoading(false);
       return;
     }
-    axios.get(`http://localhost:8000/products/wishlist/user/${actualUser.id}`)
+    getWishlist(actualUser.id)
       .then(res => {
-        setWishlist(res.data || []);
+        setWishlist(res || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -36,7 +36,7 @@ export default function WishlistPage() {
   const handleRemove = async (productId: string) => {
     if (!actualUser?.id) return;
     try {
-      await axios.delete(`http://localhost:8000/products/wishlist/${actualUser.id}/${productId}`);
+      await removeFromWishlist(actualUser.id, productId);
       fetchWishlist();
     } catch {}
   };

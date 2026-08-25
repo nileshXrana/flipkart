@@ -4,7 +4,9 @@ import * as React from 'react';
 import { useRouter } from 'next/navigation';
 import { Box, Button, Typography, Grid, Card, CardContent, CircularProgress, Tabs, Tab, Table, TableBody, TableCell, TableContainer, TableHead, TableRow, Paper, TextField, MenuItem } from '@mui/material';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getUsers, updateSellerProfile, updateUserStatus } from '@/services/user.service';
+import { getProducts, deleteProduct } from '@/services/product.service';
+import { logout } from '@/services/auth.service';
 
 export default function AdminDashboardPage() {
   const router = useRouter();
@@ -23,11 +25,11 @@ export default function AdminDashboardPage() {
     }
     setLoading(true);
     try {
-      const sellersRes = await axios.get('http://localhost:8000/users?role=vendor');
-      setSellers(sellersRes.data || []);
+      const sellersRes = await getUsers({ role: 'vendor' });
+      setSellers(sellersRes?.data || sellersRes || []);
 
-      const prodRes = await axios.get('http://localhost:8000/products');
-      setProducts(prodRes.data?.data || []);
+      const prodRes = await getProducts();
+      setProducts(prodRes?.data || []);
     } catch {}
     setLoading(false);
   }, [actualUser]);
@@ -38,7 +40,7 @@ export default function AdminDashboardPage() {
 
   const handleToggleVerification = async (sellerId: string, currentVerified: boolean) => {
     try {
-      await axios.patch(`http://localhost:8000/users/seller/${sellerId}`, {
+      await updateSellerProfile(sellerId, {
         isVerified: !currentVerified,
       });
       fetchData();
@@ -48,16 +50,14 @@ export default function AdminDashboardPage() {
   const handleToggleUserStatus = async (userId: string, currentStatus: string) => {
     try {
       const nextStatus = currentStatus === 'active' ? 'suspended' : 'active';
-      await axios.patch(`http://localhost:8000/users/${userId}/status`, {
-        status: nextStatus,
-      });
+      await updateUserStatus(userId, nextStatus);
       fetchData();
     } catch {}
   };
 
   const handleDeleteProduct = async (prodId: string) => {
     try {
-      await axios.delete(`http://localhost:8000/products/${prodId}`);
+      await deleteProduct(prodId);
       fetchData();
     } catch {}
   };
@@ -86,7 +86,7 @@ export default function AdminDashboardPage() {
           Flipkart <span style={{ color: '#ffe500', fontSize: '16px' }}>Admin Dashboard</span>
         </Typography>
         <Button color="inherit" onClick={async () => {
-          await axios.post('http://localhost:8000/auth/logout');
+          await logout();
           router.push('/login');
         }}>
           Logout

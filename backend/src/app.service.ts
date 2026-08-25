@@ -29,6 +29,15 @@ export class AppService implements OnApplicationBootstrap {
       });
     }
 
+    const adminEmail2 = 'nileshxrana@gmail.com';
+    const existing2 = await this.usersService.findOneByEmail(adminEmail2);
+    if (!existing2) {
+      await this.usersService.create({
+        email: adminEmail2,
+        role: 'admin',
+      });
+    }
+
     const defaultCategories = [
       { name: 'Mobiles', slug: 'mobiles' },
       { name: 'Fashion', slug: 'fashion' },

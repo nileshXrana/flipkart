@@ -6,7 +6,7 @@ import { useForm } from 'react-hook-form';
 import { zodResolver } from '@hookform/resolvers/zod';
 import { z } from 'zod';
 import { Box, Button, Typography, TextField, MenuItem, Stepper, Step, StepLabel, Card, CardContent } from '@mui/material';
-import axios from 'axios';
+import { register } from '@/services/auth.service';
 
 const step1Schema = z.object({
   mobileNumber: z.string().min(10, 'Mobile number must be 10 digits'),
@@ -50,7 +50,7 @@ export default function SellerSignupPage() {
     const finalData = { ...formData, ...data, role: 'vendor' };
     setApiError('');
     try {
-      await axios.post('http://localhost:8000/auth/register', finalData);
+      await register(finalData);
       router.push('/seller/login');
     } catch (err: any) {
       setApiError(err.response?.data?.message || 'Registration failed');

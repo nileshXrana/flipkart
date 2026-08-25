@@ -3,45 +3,76 @@
 import { useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useForm } from "react-hook-form";
-import { zodResolver } from "@hookform/resolvers/zod";
-import { z } from "zod";
 import { Box, Button, Typography, TextField } from "@mui/material";
 import styles from "./login.module.css";
 import { useAppDispatch } from "@/store";
 import { loginThunk } from "@/features/users/user.action";
+import { sendOtp } from "@/services/auth.service";
 import Image from "next/image";
-
-const loginSchema = z.object({
-  email: z.string().email("Invalid email address"),
-  password: z.string().min(6, "Password must be at least 6 characters"),
-});
 
 export default function LoginPage() {
   const router = useRouter();
   const dispatch = useAppDispatch();
+  const [email, setEmail] = useState("");
+  const [otp, setOtp] = useState("");
+  const [showOtp, setShowOtp] = useState(false);
+  const [isSubmitting, setIsSubmitting] = useState(false);
   const [apiError, setApiError] = useState("");
+  const [emailError, setEmailError] = useState("");
+  const [otpError, setOtpError] = useState("");
 
-  const {
-    register,
-    handleSubmit,
-    formState: { errors, isSubmitting },
-  } = useForm({
-    resolver: zodResolver(loginSchema),
-  });
-
-  const onSubmit = async (data: any) => {
+  const handleSendOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
     setApiError("");
+    setEmailError("");
+    if (!email) {
+      setEmailError("Email is required");
+      return;
+    }
+    const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+    if (!emailRegex.test(email)) {
+      setEmailError("Invalid email address");
+      return;
+    }
+
+    setIsSubmitting(true);
+    try {
+      await sendOtp(email);
+      setShowOtp(true);
+    } catch (err: any) {
+      setApiError(
+        err?.response?.data?.message || err?.message || "Failed to send OTP"
+      );
+    } finally {
+      setIsSubmitting(false);
+    }
+  };
+
+  const handleVerifyOtp = async (e: React.FormEvent) => {
+    e.preventDefault();
+    setApiError("");
+    setOtpError("");
+    if (!otp) {
+      setOtpError("OTP is required");
+      return;
+    }
+    if (otp.length !== 6 || !/^\d+$/.test(otp)) {
+      setOtpError("OTP must be 6 digits");
+      return;
+    }
+
+    setIsSubmitting(true);
     try {
       const result = await dispatch(
-        loginThunk({ email: data.email, password: data.password }),
+        loginThunk({ email, otp }),
       ).unwrap();
-      if (result?.user) {
-        if (result.user.role === "admin") {
+      const actualUser = result?.user || result;
+      if (actualUser) {
+        if (actualUser.role === "admin") {
           router.push("/admin/dashboard");
         } else if (
-          result.user.role === "vendor" ||
-          result.user.role === "seller"
+          actualUser.role === "vendor" ||
+          actualUser.role === "seller"
         ) {
           router.push("/seller/dashboard");
         } else {
@@ -49,7 +80,9 @@ export default function LoginPage() {
         }
       }
     } catch (err: any) {
-      setApiError(err || "Invalid credentials");
+      setApiError(err || "Invalid OTP");
+    } finally {
+      setIsSubmitting(false);
     }
   };
 
@@ -81,67 +114,122 @@ export default function LoginPage() {
         </Box>
         <Box className={styles.rightSection}>
           <Box sx={{ width: "100%" }}>
-            <form onSubmit={handleSubmit(onSubmit)}>
-              <TextField
-                sx={{ width: "100%", mb: "16px" }}
-                label="Enter Email"
-                variant="standard"
-                {...register("email")}
-                error={!!errors.email}
-                helperText={errors.email?.message as string}
-              />
+            {!showOtp ? (
+              <form onSubmit={handleSendOtp}>
+                <TextField
+                  sx={{ width: "100%", mb: "16px" }}
+                  label="Enter Email"
+                  variant="standard"
+                  value={email}
+                  onChange={(e) => setEmail(e.target.value)}
+                  error={!!emailError}
+                  helperText={emailError}
+                />
 
-              <TextField
-                sx={{ width: "100%", mb: "16px" }}
-                label="Enter Password"
-                type="password"
-                variant="standard"
-                {...register("password")}
-                error={!!errors.password}
-                helperText={errors.password?.message as string}
-              />
+                {apiError && (
+                  <Typography
+                    sx={{ color: "red", fontSize: "14px", mt: "8px", mb: "8px" }}
+                  >
+                    {apiError}
+                  </Typography>
+                )}
 
-              {apiError && (
                 <Typography
-                  sx={{ color: "red", fontSize: "14px", mt: "8px", mb: "8px" }}
+                  sx={{
+                    mt: "16px",
+                    fontSize: "12px",
+                    fontWeight: "400",
+                    color: "rgba(46, 42, 42, 0.51)",
+                  }}
                 >
-                  {apiError}
+                  By continuing, you agree to Flipkart's Terms of Use and Privacy
+                  Policy.
                 </Typography>
-              )}
 
-              <Typography
-                sx={{
-                  mt: "16px",
-                  fontSize: "12px",
-                  fontWeight: "400",
-                  color: "rgba(46, 42, 42, 0.51)",
-                }}
-              >
-                By continuing, you agree to Flipkart's Terms of Use and Privacy
-                Policy.
-              </Typography>
-
-              <Button
-                type="submit"
-                variant="contained"
-                disabled={isSubmitting}
-                className={styles.submitButton}
-                sx={{
-                  mt: "16px",
-                  width: "100%",
-                  textTransform: "none",
-                  fontSize: "16px",
-                  fontWeight: "600",
-                  backgroundColor: "#fb641b",
-                  height: "48px",
-                  "&:hover": {
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={isSubmitting}
+                  className={styles.submitButton}
+                  sx={{
+                    mt: "16px",
+                    width: "100%",
+                    textTransform: "none",
+                    fontSize: "16px",
+                    fontWeight: "600",
                     backgroundColor: "#fb641b",
-                  },
-                }}
-              >
-                Login
-              </Button>
-            </form>
+                    height: "48px",
+                    "&:hover": {
+                      backgroundColor: "#fb641b",
+                    },
+                  }}
+                >
+                  {isSubmitting ? "Sending OTP..." : "Send OTP"}
+                </Button>
+              </form>
+            ) : (
+              <form onSubmit={handleVerifyOtp}>
+                <TextField
+                  sx={{ width: "100%", mb: "16px" }}
+                  label="Enter Email"
+                  variant="standard"
+                  value={email}
+                  disabled
+                />
+
+                <TextField
+                  sx={{ width: "100%", mb: "16px" }}
+                  label="Enter 6-Digit OTP"
+                  variant="standard"
+                  value={otp}
+                  onChange={(e) => setOtp(e.target.value)}
+                  error={!!otpError}
+                  helperText={otpError}
+                />
+
+                {apiError && (
+                  <Typography
+                    sx={{ color: "red", fontSize: "14px", mt: "8px", mb: "8px" }}
+                  >
+                    {apiError}
+                  </Typography>
+                )}
+
+                <Button
+                  type="submit"
+                  variant="contained"
+                  disabled={isSubmitting}
+                  className={styles.submitButton}
+                  sx={{
+                    mt: "16px",
+                    width: "100%",
+                    textTransform: "none",
+                    fontSize: "16px",
+                    fontWeight: "600",
+                    backgroundColor: "#fb641b",
+                    height: "48px",
+                    "&:hover": {
+                      backgroundColor: "#fb641b",
+                    },
+                  }}
+                >
+                  {isSubmitting ? "Verifying..." : "Verify & Login"}
+                </Button>
+
+                <Button
+                  type="button"
+                  variant="text"
+                  sx={{ mt: 2, textTransform: "none" }}
+                  onClick={() => {
+                    setShowOtp(false);
+                    setOtp("");
+                    setApiError("");
+                  }}
+                >
+                  Change Email
+                </Button>
+              </form>
+            )}
           </Box>
           <Box>
             <Link href="/register" className={styles.link}>

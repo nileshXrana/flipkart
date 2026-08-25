@@ -19,7 +19,7 @@ import KeyboardArrowDownIcon from "@mui/icons-material/KeyboardArrowDown";
 import styles from "./appbar.module.css";
 import { useAppDispatch, useAppSelector } from "@/store";
 import { getUserThunk, logoutThunk } from "@/features/users/user.action";
-import axios from "axios";
+import { getCart } from "@/services/cart.service";
 
 export default function PrimarySearchAppBar() {
   const dispatch = useAppDispatch();
@@ -39,10 +39,9 @@ export default function PrimarySearchAppBar() {
   React.useEffect(() => {
     if (user?.user?.id || user?.id) {
       const uId = user?.user?.id || user?.id;
-      axios
-        .get(`http://localhost:8000/cart/user/${uId}`)
-        .then((res) => {
-          setCartCount(res.data?.items?.length || 0);
+      getCart(uId)
+        .then((data) => {
+          setCartCount(data?.items?.length || 0);
         })
         .catch(() => {});
     } else {

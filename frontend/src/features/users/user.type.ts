@@ -1,6 +1,7 @@
 export interface loginFormData {
   email: string;
   password?: string;
+  otp?: string;
 }
 
 export interface signupFormData {

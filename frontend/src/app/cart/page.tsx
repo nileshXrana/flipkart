@@ -5,7 +5,8 @@ import { useRouter } from 'next/navigation';
 import { Box, Button, Typography, Card, CardContent, CircularProgress } from '@mui/material';
 import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
-import axios from 'axios';
+import { getCart, updateCartItem, removeCartItem } from '@/services/cart.service';
+import { getAddresses } from '@/services/address.service';
 
 export default function CartPage() {
   const router = useRouter();
@@ -20,9 +21,9 @@ export default function CartPage() {
       setLoading(false);
       return;
     }
-    axios.get(`http://localhost:8000/cart/user/${actualUser.id}`)
+    getCart(actualUser.id)
       .then(res => {
-        setCart(res.data);
+        setCart(res);
       })
       .catch(() => {})
       .finally(() => setLoading(false));
@@ -35,7 +36,7 @@ export default function CartPage() {
   const handleUpdateQuantity = async (itemId: string, newQty: number) => {
     if (!actualUser?.id) return;
     try {
-      await axios.patch(`http://localhost:8000/cart/item/${itemId}`, {
+      await updateCartItem(itemId, {
         userId: actualUser.id,
         quantity: newQty,
       });
@@ -46,7 +47,7 @@ export default function CartPage() {
   const handleRemoveItem = async (itemId: string) => {
     if (!actualUser?.id) return;
     try {
-      await axios.delete(`http://localhost:8000/cart/item/${itemId}/user/${actualUser.id}`);
+      await removeCartItem(itemId, actualUser.id);
       fetchCart();
     } catch {}
   };
@@ -57,8 +58,8 @@ export default function CartPage() {
       return;
     }
     try {
-      const res = await axios.get(`http://localhost:8000/addresses/user/${actualUser.id}`);
-      const addresses = res.data || [];
+      const res = await getAddresses(actualUser.id);
+      const addresses = res || [];
       if (addresses.length === 0) {
         router.push('/profile?error=address_required');
       } else {

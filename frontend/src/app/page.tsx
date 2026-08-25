@@ -12,7 +12,8 @@ import {
 } from "@mui/material";
 import PrimarySearchAppBar from "@/components/appbar";
 import styles from "./page.module.css";
-import axios from "axios";
+import { getCategories } from "@/services/category.service";
+import { getProducts } from "@/services/product.service";
 
 import { colors, InputAdornment, TextField } from "@mui/material";
 import Link from "next/link";
@@ -43,27 +44,22 @@ function HomeContent() {
   const [loading, setLoading] = React.useState(true);
 
   React.useEffect(() => {
-    axios
-      .get("http://localhost:8000/categories")
+    getCategories()
       .then((res) => {
-        setCategories(res.data?.data || []);
+        setCategories(res?.data || []);
       })
       .catch(() => {});
   }, []);
 
   React.useEffect(() => {
     setLoading(true);
-    let url = "http://localhost:8000/products?status=active";
-    if (searchVal) {
-      url += `&search=${encodeURIComponent(searchVal)}`;
-    }
-    if (selectedCategory) {
-      url += `&categoryId=${selectedCategory}`;
-    }
-    axios
-      .get(url)
+    const query: any = { status: 'active' };
+    if (searchVal) query.search = searchVal;
+    if (selectedCategory) query.categoryId = selectedCategory;
+
+    getProducts(query)
       .then((res) => {
-        setProducts(res.data?.data || []);
+        setProducts(res?.data || []);
       })
       .catch(() => {})
       .finally(() => setLoading(false));

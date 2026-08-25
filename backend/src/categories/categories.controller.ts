@@ -12,6 +12,7 @@ import { CategoriesService } from './categories.service';
 import { CreateCategoryDto } from './dto/create-category.dto';
 import { UpdateCategoryDto } from './dto/update-category.dto';
 import { CategoryQueryDto } from './dto/query-category.dto';
+import { Public } from '../common/decorators/public.decorator';
 
 @Controller('categories')
 export class CategoriesController {
@@ -23,11 +24,13 @@ export class CategoriesController {
   }
 
   @Get()
+  @Public()
   findAll(@Query() query: CategoryQueryDto) {
     return this.categoriesService.findAll(query);
   }
 
   @Get(':id')
+  @Public()
   findOne(@Param('id') id: string) {
     return this.categoriesService.findOne(id);
   }

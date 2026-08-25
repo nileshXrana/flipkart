@@ -10,6 +10,7 @@ import {
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import CreateProductDto from './dto/create-product.dto';
+import { Public } from '../common/decorators/public.decorator';
 
 @Controller('products')
 export class ProductsController {
@@ -21,11 +22,13 @@ export class ProductsController {
   }
 
   @Get()
+  @Public()
   findAll(@Query() query: any) {
     return this.productsService.findAll(query);
   }
 
   @Get(':id')
+  @Public()
   findOne(@Param('id') id: string) {
     return this.productsService.findOne(id);
   }
