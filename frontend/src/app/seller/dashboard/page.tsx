@@ -23,9 +23,18 @@ import {
 } from "@mui/material";
 import { getUserThunk } from "@/features/users/user.action";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { getProducts, createProduct, updateProduct, deleteProduct } from "@/services/product.service";
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from "@/services/product.service";
 import { getCategories } from "@/services/category.service";
-import { getSellerOrders, getSellerHistory, updateOrderStatus } from "@/services/order.service";
+import {
+  getSellerOrders,
+  getSellerHistory,
+  updateOrderStatus,
+} from "@/services/order.service";
 import { logout } from "@/services/auth.service";
 import UploadButton from "@/components/UploadButton";
 import Image from "next/image";
@@ -405,8 +414,11 @@ export default function SellerDashboardPage() {
                         </MenuItem>
                       ))}
                     </TextField>
-                    
-                    <Box className="form-group-item" sx={{ mb: 3, display: "flex", flexDirection: "column", }}>
+
+                    <Box
+                      className="form-group-item"
+                      sx={{ mb: 3, display: "flex", flexDirection: "column" }}
+                    >
                       <label htmlFor="image">Upload Product Images</label>
                       <br />
                       <UploadButton
@@ -431,14 +443,6 @@ export default function SellerDashboardPage() {
                           }}
                         >
                           {images.map((url, i) => (
-                            // <Image
-                            //   key={i}
-                            //   src={url}
-                            //   alt="images"
-                            //   width={100}
-                            //   height={100}
-                            // />
-
                             <Box
                               key={i}
                               sx={{

@@ -15,6 +15,7 @@ import { CategoriesModule } from './categories/categories.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
 import { TokenModule } from './token/token.module';
+import { FeaturedBannersModule } from './featured-banners/featured-banners.module';
 
 @Module({
   imports: [
@@ -31,6 +32,7 @@ import { TokenModule } from './token/token.module';
     AddressesModule,
     CategoriesModule,
     TokenModule,
+    FeaturedBannersModule,
   ],
   controllers: [AppController],
   providers: [

@@ -15,30 +15,20 @@ export class Address {
   @PrimaryGeneratedColumn()
   id!: string;
 
-  @Column({})
+  @Column({ name: 'user_id' })
   userId!: string;
 
-  @Column({
-    type: 'enum',
-    enum: AddressTypeEnum,
-    default: AddressTypeEnum.HOME,
-  })
-  addressType!: AddressTypeEnum;
-
-  @Column({ length: 200 })
+  @Column({ length: 200, name: 'full_name' })
   fullName!: string;
 
-  @Column({ length: 20 })
+  @Column({ length: 20, name: 'mobile_number' })
   mobileNumber!: string;
 
-  @Column({ length: 255 })
+  @Column({ length: 255, name: 'address_line_1' })
   addressLine1!: string;
 
-  @Column({ length: 255, nullable: true })
+  @Column({ length: 255, nullable: true, name: 'address_line_2' })
   addressLine2?: string;
-
-  @Column({ length: 255, nullable: true })
-  landmark?: string;
 
   @Column({ length: 100 })
   city!: string;
@@ -46,22 +36,19 @@ export class Address {
   @Column({ length: 100 })
   state!: string;
 
-  @Column({ length: 100, default: 'India' })
-  country!: string;
-
-  @Column({ length: 20 })
+  @Column({ length: 20, name: 'postal_code' })
   postalCode!: string;
 
-  @Column({ default: false })
+  @Column({ default: false, name: 'is_default' })
   isDefault!: boolean;
 
-  @CreateDateColumn({})
+  @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;
 
-  @UpdateDateColumn({})
+  @UpdateDateColumn({ name: 'updated_at' })
   updatedAt!: Date;
 
   @ManyToOne(() => User, (user) => user.addresses, { onDelete: 'CASCADE' })
-  @JoinColumn({})
+  @JoinColumn({ name: 'user_id' })
   user!: User;
 }

@@ -25,6 +25,8 @@ import ShoppingCartOutlinedIcon from "@mui/icons-material/ShoppingCartOutlined";
 import KeyboardArrowDownOutlinedIcon from "@mui/icons-material/KeyboardArrowDownOutlined";
 import SearchOutlinedIcon from "@mui/icons-material/SearchOutlined";
 
+import { getLatestBanners } from "@/services/admin.service";
+
 // swiper
 import { Swiper, SwiperSlide } from "swiper/react";
 import { Navigation, Pagination, Scrollbar, A11y } from "swiper/modules";
@@ -43,17 +45,35 @@ function HomeContent() {
   const [selectedCategory, setSelectedCategory] = React.useState<string>("");
   const [loading, setLoading] = React.useState(true);
 
+  const [featuredBanners, setFeaturedBanners] = React.useState<any[]>([]);
+
   React.useEffect(() => {
-    getCategories()
-      .then((res) => {
-        setCategories(res?.data || []);
-      })
-      .catch(() => {});
+    const getData = async () => {
+      await getCategories()
+        .then((res) => {
+          setCategories(res?.data || []);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+
+      const banner = await getLatestBanners()
+        .then((res) => {
+          setFeaturedBanners(res || []);
+        })
+        .catch((error) => {
+          console.log(error);
+        });
+
+      console.log("Featured Banners:", banner);
+    };
+
+    getData();
   }, []);
 
   React.useEffect(() => {
     setLoading(true);
-    const query: any = { status: 'active' };
+    const query: any = { status: "active" };
     if (searchVal) query.search = searchVal;
     if (selectedCategory) query.categoryId = selectedCategory;
 
@@ -64,39 +84,6 @@ function HomeContent() {
       .catch(() => {})
       .finally(() => setLoading(false));
   }, [searchVal, selectedCategory]);
-
-  const featuredBanners = [
-    {
-      id: 1,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/896/438/image/aa567e779be9989f.jpg?q=60",
-    },
-    {
-      id: 2,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/b6851225f8d43d7c.jpg?q=60",
-    },
-    {
-      id: 3,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/01037932d398ad83.jpg?q=60",
-    },
-    {
-      id: 4,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/896/438/image/aa567e779be9989f.jpg?q=60",
-    },
-    {
-      id: 5,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/b6851225f8d43d7c.jpg?q=60",
-    },
-    {
-      id: 6,
-      imageUrl:
-        "https://rukminim2.flixcart.com/fk-p-flap/3200/1560/image/01037932d398ad83.jpg?q=60",
-    },
-  ];
 
   return (
     <Box className={styles.container}>
@@ -132,7 +119,7 @@ function HomeContent() {
               <LocationOnIcon sx={{ fontSize: 16 }} />
               Location not set{" "}
               <Link
-                href=""
+                href="/profile"
                 style={{
                   color: "#0771f3",
                   display: "flex",
@@ -149,7 +136,7 @@ function HomeContent() {
           </Box>
         </Box>
 
-        <Box className={styles.headerBottom}>
+        {/* <Box className={styles.headerBottom}>
           <Box className={styles.searchBar} sx={{ width: "74%" }}>
             <TextField
               fullWidth
@@ -219,17 +206,19 @@ function HomeContent() {
               Cart
             </Box>
           </Box>
-        </Box>
+        </Box> */}
       </Box>
 
       <Swiper
+        className={styles.categoryBar}
         modules={[Pagination]}
-        spaceBetween={0}
+        spaceBetween={25}
         slidesPerView="auto"
-        onSwiper={(swiper) => console.log(swiper)}
-        onSlideChange={() => console.log("slide change")}
+        loop={false}
+        // onSwiper={(swiper) => console.log(swiper)}
+        // onSlideChange={() => console.log("slide change")}
       >
-        <SwiperSlide>
+        <SwiperSlide style={{ width: "auto" }}>
           <Box
             sx={{
               fontWeight: selectedCategory === "" ? "bold" : "normal",
@@ -243,7 +232,7 @@ function HomeContent() {
           </Box>
         </SwiperSlide>
         {categories.map((cat) => (
-          <SwiperSlide key={cat.id}>
+          <SwiperSlide key={cat.id} style={{ width: "auto" }}>
             <Box
               component="span"
               sx={{
@@ -312,6 +301,9 @@ function HomeContent() {
                 alt={`Banner ${banner.id}`}
                 width={430}
                 height={224}
+                onClick={() => {
+                  router.push(banner.redirectUrl);
+                }}
               />
             </SwiperSlide>
           ))}

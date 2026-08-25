@@ -90,7 +90,7 @@
 .categoryBar {
     margin-top: 5px;
     margin-bottom: 10px;
-    padding: 10px 30px ;
+    padding: 10px 10px !important;
     border-top: 1px solid #E0E0E0;
     border-bottom: 1px solid #E0E0E0;
     display: flex;
@@ -121,4 +121,6 @@
 
 .bannerImage {
     border-radius: 20px;
+    cursor: pointer;
 }
+

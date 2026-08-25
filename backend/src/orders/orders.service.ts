@@ -78,7 +78,7 @@ export class OrdersService {
   async findCustomerOrders(customerId: string) {
     return await this.orderRepository.find({
       where: { customerId },
-      relations: { items: true },
+      relations: { items: true,  },
       order: { createdAt: 'DESC' },
     });
   }
