@@ -10,6 +10,7 @@ import {
 import { Order } from './order.entity';
 import { Product } from '../../products/entities/product.entity';
 import { User } from '../../users/entities/user.entity';
+import { ProductVariant } from '../../products/entities/product-variant.entity';
 
 @Entity('order_items')
 export class OrderItem {
@@ -21,6 +22,9 @@ export class OrderItem {
 
   @Column({ name: 'product_id' })
   productId!: string;
+
+  @Column({ name: 'variant_id', nullable: true })
+  variantId?: string;
 
   @Column({ name: 'seller_id' })
   sellerId!: string;
@@ -57,4 +61,8 @@ export class OrderItem {
   @ManyToOne(() => User, { onDelete: 'RESTRICT' })
   @JoinColumn({ name: 'seller_id' })
   seller!: User;
+
+  @ManyToOne(() => ProductVariant, { onDelete: 'RESTRICT', nullable: true })
+  @JoinColumn({ name: 'variant_id' })
+  variant?: ProductVariant;
 }

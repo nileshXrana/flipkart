@@ -18,8 +18,8 @@ import {
 import PrimarySearchAppBar from "@/components/appbar";
 import { useAppSelector } from "@/store";
 import { getCustomerOrders, cancelOrder } from "@/services/order.service";
+import { createProductReview } from "@/services/product.service";
 import Rating from "@mui/material/Rating";
-
 import styles from "./order.module.css";
 
 function OrdersContent() {
@@ -32,6 +32,7 @@ function OrdersContent() {
 
   const [orders, setOrders] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
+  const [reviewInputs, setReviewInputs] = React.useState<Record<string, { rating: number; comment: string }>>({});
 
   const fetchOrders = React.useCallback(() => {
     if (!actualUser?.id) {
@@ -59,6 +60,34 @@ function OrdersContent() {
     }
   };
 
+  const handleReviewChange = (itemId: string, field: "rating" | "comment", value: any) => {
+    setReviewInputs((prev) => ({
+      ...prev,
+      [itemId]: {
+        ...prev[itemId],
+        [field]: value,
+      },
+    }));
+  };
+
+  const handleSubmitInlineReview = async (productId: string, orderId: string, itemId: string) => {
+    const input = reviewInputs[itemId];
+    if (!input || !input.rating) {
+      alert("Please select a rating before submitting.");
+      return;
+    }
+    try {
+      await createProductReview(productId, {
+        rating: input.rating,
+        comment: input.comment || "",
+        orderId,
+      });
+      alert("Review submitted successfully!");
+    } catch (err: any) {
+      alert(err.response?.data?.message || "Failed to submit review");
+    }
+  };
+
   const getActiveStep = (status: string) => {
     switch (status) {
       case "pending":
@@ -78,7 +107,7 @@ function OrdersContent() {
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", p: 8 }}>
+      <Box className={styles.loaderContainer}>
         <CircularProgress />
       </Box>
     );
@@ -86,13 +115,13 @@ function OrdersContent() {
 
   if (!actualUser) {
     return (
-      <Box sx={{ p: 4, textAlign: "center" }}>
+      <Box className={styles.unauthorizedContainer}>
         <Typography variant="h6" sx={{ mb: 2 }}>
           Please login to view your orders
         </Typography>
         <Button
           variant="contained"
-          sx={{ backgroundColor: "#2874f0" }}
+          className={styles.loginButton}
           onClick={() => router.push("/login")}
         >
           Login
@@ -102,25 +131,25 @@ function OrdersContent() {
   }
 
   return (
-    <Box sx={{ maxWidth: "1000px", margin: "16px auto", p: "16px" }}>
+    <Box className={styles.container}>
       {successParam === "true" && (
         <Alert severity="success" sx={{ mb: 3 }}>
           Order placed successfully!
         </Alert>
       )}
 
-      <Typography variant="h5" sx={{ fontWeight: 600, mb: 3 }}>
+      <Typography variant="h5" className={styles.title}>
         My Orders
       </Typography>
 
       {orders.length === 0 ? (
-        <Card sx={{ p: 6, textAlign: "center", borderRadius: "2px" }}>
-          <Typography variant="body1" sx={{ color: "text.secondary", mb: 2 }}>
+        <Card className={styles.emptyCard}>
+          <Typography variant="body1" className={styles.emptyText}>
             You haven't placed any orders yet.
           </Typography>
           <Button
             variant="contained"
-            sx={{ backgroundColor: "#2874f0" }}
+            className={styles.loginButton}
             onClick={() => router.push("/")}
           >
             Shop Now
@@ -137,30 +166,10 @@ function OrdersContent() {
             const isCancelled = order.status === "cancelled";
 
             return (
-              <Card
-                key={order.id}
-                sx={{
-                  mb: 3,
-                  borderRadius: "2px",
-                  boxShadow: "0 1px 2px 0 rgba(0,0,0,0.1)",
-                }}
-              >
-                <Box
-                  sx={{
-                    p: 2,
-                    borderBottom: "1px solid #f0f0f0",
-                    display: "flex",
-                    justifyContent: "space-between",
-                    flexWrap: "wrap",
-                    gap: 2,
-                    backgroundColor: "#f9f9f9",
-                  }}
-                >
+              <Card key={order.id} className={styles.orderCard}>
+                <Box className={styles.orderHeader}>
                   <Box>
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "text.secondary" }}
-                    >
+                    <Typography variant="caption" className={styles.headerLabel}>
                       ORDER PLACED
                     </Typography>
                     <Typography variant="body2">
@@ -168,30 +177,21 @@ function OrdersContent() {
                     </Typography>
                   </Box>
                   <Box>
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "text.secondary" }}
-                    >
+                    <Typography variant="caption" className={styles.headerLabel}>
                       TOTAL
                     </Typography>
-                    <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                    <Typography variant="body2" className={styles.headerValueBold}>
                       ₹{Number(order.totalAmount).toLocaleString()}
                     </Typography>
                   </Box>
                   <Box>
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "text.secondary" }}
-                    >
+                    <Typography variant="caption" className={styles.headerLabel}>
                       ORDER #
                     </Typography>
                     <Typography variant="body2">{order.orderNumber}</Typography>
                   </Box>
                   <Box>
-                    <Typography
-                      variant="caption"
-                      sx={{ color: "text.secondary" }}
-                    >
+                    <Typography variant="caption" className={styles.headerLabel}>
                       SHIP TO
                     </Typography>
                     <Typography variant="body2">
@@ -200,72 +200,67 @@ function OrdersContent() {
                   </Box>
                 </Box>
 
-                <CardContent sx={{ p: 3 }}>
-                  <Box
-                    sx={{
-                      display: "flex",
-                      flexDirection: { xs: "column", md: "row" },
-                      gap: 3,
-                    }}
-                  >
-                    <Box sx={{ width: { xs: "100%", md: "50%" } }}>
+                <CardContent className={styles.cardContent}>
+                  <Box className={styles.flexRow} sx={{ flexDirection: { xs: "column", md: "row" } }}>
+                    <Box className={styles.leftCol} sx={{ width: { xs: "100%", md: "50%" } }}>
                       {order.items?.map((item: any, i: number) => (
-                        <Box key={i} sx={{ mb: 2 }}>
+                        <Box key={i} className={styles.itemBox}>
                           <Box>
-                            <Typography
-                              variant="body2"
-                              sx={{ fontWeight: 600 }}
-                            >
+                            <Typography variant="body2" className={styles.itemTitle}>
                               {item.productName}
                             </Typography>
-                            <Typography
-                              sx={{ color: "text.secondary", fontSize: "14px" }}
-                            >
+                            {item.variant && (
+                              <Typography variant="caption" className={styles.itemSub} sx={{ display: "block", mb: 0.5 }}>
+                                Variant: {Object.entries(item.variant.attributes || {}).map(([k, v]) => `${k}: ${v}`).join(", ")}
+                              </Typography>
+                            )}
+                            <Typography variant="caption" className={styles.itemSub}>
                               Qty: {item.quantity}
                             </Typography>
-                            <Typography
-                              sx={{ color: "text.secondary", fontSize: "14px" }}
-                            >
+                            <br />
+                            <Typography variant="caption" className={styles.itemSub}>
                               Price: ₹ {Number(item.unitPrice).toLocaleString()}
                             </Typography>
                           </Box>
 
                           {order.status === "delivered" && (
                             <Box className={styles.orderActions}>
+                              <Typography variant="caption" sx={{ fontWeight: 600 }}>Rate & Review this product:</Typography>
                               <Rating
-                                name="half-rating"
-                                defaultValue={0}
-                                precision={0.5}
+                                name={`rating-${item.id}`}
+                                value={reviewInputs[item.id]?.rating ?? 0}
+                                onChange={(_, newValue) => handleReviewChange(item.id, "rating", newValue)}
+                                precision={1}
                               />
                               <TextField
-                                id="standard-multiline-static"
                                 placeholder="Write a review"
                                 multiline
-                                defaultValue="Default Value"
+                                rows={2}
+                                value={reviewInputs[item.id]?.comment ?? ""}
+                                onChange={(e) => handleReviewChange(item.id, "comment", e.target.value)}
                                 variant="standard"
+                                fullWidth
                               />
+                              <Button
+                                size="small"
+                                variant="contained"
+                                onClick={() => handleSubmitInlineReview(item.productId, order.id, item.id)}
+                                sx={{ mt: 1, backgroundColor: "#fb641b", color: "#fff", alignSelf: "flex-start", fontWeight: 600 }}
+                              >
+                                Submit Review
+                              </Button>
                             </Box>
                           )}
                         </Box>
                       ))}
                     </Box>
-                    <Box
-                      sx={{
-                        width: { xs: "100%", md: "50%" },
-                        display: "flex",
-                        flexDirection: "column",
-                        justifyContent: "center",
-                      }}
-                    >
+                    <Box className={styles.rightCol} sx={{ width: { xs: "100%", md: "50%" } }}>
                       {isCancelled ? (
-                        <Typography
-                          variant="body1"
-                          sx={{ color: "red", fontWeight: 600, mb: 1 }}
-                        >
+                        <Typography variant="body1" className={styles.cancelledText}>
                           Order Cancelled
                         </Typography>
                       ) : (
-                        <Box sx={{ width: "100%", mb: 2 }}>
+                        <Box className={styles.stepperContainer}>
                           <Stepper
                             activeStep={getActiveStep(order.status)}
                             alternativeLabel
@@ -283,11 +278,7 @@ function OrdersContent() {
                           variant="outlined"
                           color="error"
                           size="small"
-                          sx={{
-                            mt: 1,
-                            width: "fit-content",
-                            alignSelf: "flex-end",
-                          }}
+                          className={styles.cancelBtn}
                           onClick={() => handleCancelOrder(order.id)}
                         >
                           Cancel Order
@@ -311,7 +302,7 @@ export default function OrdersPage() {
       <PrimarySearchAppBar />
       <React.Suspense
         fallback={
-          <Box sx={{ display: "flex", justifyContent: "center", p: 8 }}>
+          <Box className={styles.loaderContainer}>
             <CircularProgress />
           </Box>
         }

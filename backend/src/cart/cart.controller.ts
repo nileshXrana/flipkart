@@ -20,9 +20,9 @@ export class CartController {
 
   @Post('add')
   addToCart(
-    @Body() body: { userId: string; productId: string; quantity: number; unitPrice: number },
+    @Body() body: { userId: string; productId: string; quantity: number; unitPrice: number; variantId?: string },
   ) {
-    return this.cartService.addToCart(body.userId, body.productId, body.quantity, body.unitPrice);
+    return this.cartService.addToCart(body.userId, body.productId, body.quantity, body.unitPrice, body.variantId);
   }
 
   @Patch('item/:itemId')

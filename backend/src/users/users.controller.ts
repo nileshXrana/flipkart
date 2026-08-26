@@ -9,11 +9,13 @@ import {
   Query,
 } from '@nestjs/common';
 import { UsersService } from './users.service';
+import { Roles, Role } from '../common/decorators/roles.decorator';
 
 @Controller('users')
 export class UsersController {
   constructor(private readonly usersService: UsersService) {}
 
+  @Roles(Role.ADMIN)
   @Get()
   findAll(@Query() query: any) {
     return this.usersService.findAll(query);
@@ -40,6 +42,7 @@ export class UsersController {
     return this.usersService.updateSellerProfile(id, body);
   }
 
+  @Roles(Role.ADMIN)
   @Patch(':id/status')
   updateStatus(
     @Param('id') id: string,
@@ -48,6 +51,7 @@ export class UsersController {
     return this.usersService.update(id, { status: body.status });
   }
 
+  @Roles(Role.ADMIN)
   @Delete(':id')
   remove(@Param('id') id: string) {
     return this.usersService.remove(id);

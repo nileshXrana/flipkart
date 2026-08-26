@@ -5,8 +5,10 @@ import {
   Body,
   Patch,
   Param,
+  Req,
 } from '@nestjs/common';
 import { OrdersService } from './orders.service';
+import { Roles, Role } from '../common/decorators/roles.decorator';
 
 @Controller('orders')
 export class OrdersController {
@@ -42,6 +44,7 @@ export class OrdersController {
     return this.ordersService.findSellerHistory(sellerId);
   }
 
+  @Roles(Role.VENDOR, Role.ADMIN)
   @Patch(':id/status')
   updateOrderStatus(
     @Param('id') id: string,
@@ -53,8 +56,8 @@ export class OrdersController {
   @Post(':id/cancel')
   cancelOrder(
     @Param('id') id: string,
-    @Body() body: { role: string },
+    @Req() req: any,
   ) {
-    return this.ordersService.cancelOrder(id, body.role);
+    return this.ordersService.cancelOrder(id, req.user.role);
   }
 }

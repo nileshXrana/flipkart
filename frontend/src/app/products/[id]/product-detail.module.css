@@ -1,0 +1,242 @@
+.container {
+  max-width: 1248px;
+  margin: 16px auto;
+  padding: 16px;
+  background-color: #fff;
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+  padding: 64px;
+}
+
+.productLayout {
+  display: flex;
+  gap: 32px;
+}
+
+.leftColumn {
+  width: 40%;
+}
+
+.thumbnailContainer {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.thumbnailBox {
+  width: 60px;
+  height: 60px;
+  border: 1px solid #e0e0e0;
+  padding: 4px;
+  cursor: pointer;
+}
+
+.mainImageContainer {
+  position: relative;
+  flex: 1;
+  border: 1px solid #f0f0f0;
+  padding: 16px;
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  height: 380px;
+}
+
+.favoriteBtn {
+  position: absolute;
+  top: 8px;
+  right: 8px;
+  background-color: #fff;
+  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
+}
+
+.actionsContainer {
+  display: flex;
+  gap: 16px;
+  margin-top: 24px;
+}
+
+.addToCartBtn {
+  background-color: #ff9f00;
+  color: #fff;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.buyNowBtn {
+  background-color: #fb641b;
+  color: #fff;
+  padding: 12px;
+  font-weight: 600;
+}
+
+.rightColumn {
+  width: 60%;
+}
+
+.productTitle {
+  font-weight: 500;
+  margin-bottom: 8px;
+}
+
+.productPrice {
+  font-weight: 600;
+  color: #212121;
+  margin-bottom: 16px;
+}
+
+.ratingSection {
+  margin-bottom: 24px;
+}
+
+.ratingHeader {
+  font-weight: 600;
+  color: #212121;
+  margin-bottom: 8px;
+}
+
+.qtySection {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  margin-bottom: 24px;
+}
+
+.qtyTitle {
+  font-weight: 600;
+}
+
+.qtyBox {
+  display: flex;
+  align-items: center;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+}
+
+.qtyBtn {
+  min-width: 32px;
+  padding: 0;
+}
+
+.qtyValue {
+  padding: 0 16px;
+}
+
+.descTitle {
+  color: #666;
+  font-weight: 600;
+  margin-bottom: 8px;
+}
+
+.descContent {
+  color: #212121;
+  margin-bottom: 32px;
+  white-space: pre-line;
+}
+
+.sellerBox {
+  border: 1px solid #f0f0f0;
+  padding: 16px;
+  border-radius: 4px;
+  margin-bottom: 32px;
+}
+
+.sellerTitle {
+  font-weight: 600;
+  color: #666;
+}
+
+.sellerName {
+  font-weight: 600;
+  color: #2874f0;
+  margin-top: 4px;
+}
+
+.variantsSection {
+  margin-bottom: 24px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.variantGroup {
+  margin-bottom: 16px;
+}
+
+.variantGroupLabel {
+  font-weight: 600;
+  margin-bottom: 8px;
+  text-transform: capitalize;
+  font-size: 14px;
+  color: #666;
+}
+
+.chipsContainer {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+.variantChip {
+  padding: 6px 16px;
+  border: 1px solid #ccc;
+  border-radius: 4px;
+  cursor: pointer;
+  background-color: #fff;
+  font-size: 14px;
+  transition: all 0.2s;
+}
+
+.variantChipSelected {
+  border-color: #2874f0;
+  background-color: #f0f5ff;
+  color: #2874f0;
+  font-weight: 600;
+}
+
+.variantChipDisabled {
+  opacity: 0.4;
+  cursor: not-allowed;
+  background-color: #f9f9f9;
+}
+
+.reviewsSection {
+  margin-top: 32px;
+  border-top: 1px solid #f0f0f0;
+  padding-top: 24px;
+}
+
+.reviewsTitle {
+  font-weight: 600;
+  margin-bottom: 16px;
+}
+
+.reviewItem {
+  padding: 16px 0;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.reviewHeader {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin-bottom: 4px;
+}
+
+.reviewerName {
+  font-weight: 600;
+  font-size: 14px;
+}
+
+.reviewDate {
+  color: #888;
+  font-size: 12px;
+}
+
+.reviewComment {
+  margin-top: 8px;
+  font-size: 14px;
+  color: #212121;
+}

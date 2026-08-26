@@ -7,6 +7,7 @@ import PrimarySearchAppBar from '@/components/appbar';
 import { useAppSelector } from '@/store';
 import { getCart, updateCartItem, removeCartItem } from '@/services/cart.service';
 import { getAddresses } from '@/services/address.service';
+import styles from './cart.module.css';
 
 export default function CartPage() {
   const router = useRouter();
@@ -72,7 +73,7 @@ export default function CartPage() {
     return (
       <Box>
         <PrimarySearchAppBar />
-        <Box sx={{ display: 'flex', justifyContent: 'center', p: 8 }}>
+        <Box className={styles.loaderContainer}>
           <CircularProgress />
         </Box>
       </Box>
@@ -83,9 +84,9 @@ export default function CartPage() {
     return (
       <Box>
         <PrimarySearchAppBar />
-        <Box sx={{ p: 4, textAlign: 'center' }}>
+        <Box className={styles.unauthorizedContainer}>
           <Typography variant="h6" sx={{ mb: 2 }}>Please login to view your cart</Typography>
-          <Button variant="contained" sx={{ backgroundColor: '#2874f0' }} onClick={() => router.push('/login')}>Login</Button>
+          <Button variant="contained" className={styles.loginBtn} onClick={() => router.push('/login')}>Login</Button>
         </Box>
       </Box>
     );
@@ -97,18 +98,18 @@ export default function CartPage() {
   return (
     <Box>
       <PrimarySearchAppBar />
-      <Box sx={{ maxWidth: '1248px', margin: '16px auto', p: '16px' }}>
-        <Box sx={{ display: 'flex', flexDirection: { xs: 'column', md: 'row' }, gap: 3 }}>
-          <Box sx={{ width: { xs: '100%', md: '70%' } }}>
+      <Box className={styles.container}>
+        <Box className={styles.cartLayout} sx={{ flexDirection: { xs: 'column', md: 'row' } }}>
+          <Box className={styles.leftCol} sx={{ width: { xs: '100%', md: '70%' } }}>
             <Card sx={{ borderRadius: '2px', boxShadow: '0 1px 2px 0 rgba(0,0,0,0.1)' }}>
-              <Box sx={{ p: '16px 24px', borderBottom: '1px solid #f0f0f0' }}>
-                <Typography variant="h6" sx={{ fontWeight: 600 }}>My Cart ({items.length})</Typography>
+              <Box className={styles.cardHeader}>
+                <Typography variant="h6" className={styles.cardHeaderTitle}>My Cart ({items.length})</Typography>
               </Box>
 
               {items.length === 0 ? (
-                <Box sx={{ p: 6, textAlign: 'center' }}>
-                  <Typography variant="body1" sx={{ color: 'text.secondary', mb: 2 }}>Your cart is empty!</Typography>
-                  <Button variant="contained" sx={{ backgroundColor: '#2874f0' }} onClick={() => router.push('/')}>Shop Now</Button>
+                <Box className={styles.emptyBox}>
+                  <Typography variant="body1" className={styles.emptyText}>Your cart is empty!</Typography>
+                  <Button variant="contained" className={styles.loginBtn} onClick={() => router.push('/')}>Shop Now</Button>
                 </Box>
               ) : (
                 <Box>
@@ -116,30 +117,35 @@ export default function CartPage() {
                     const prod = item.product || {};
                     const primaryImg = prod.images?.[0]?.imageUrl || 'https://via.placeholder.com/120';
                     return (
-                      <Box key={item.id} sx={{ p: 3, borderBottom: '1px solid #f0f0f0', display: 'flex', gap: 3 }}>
-                        <Box sx={{ width: '120px', height: '120px', display: 'flex', justifyContent: 'center', alignItems: 'center' }}>
+                      <Box key={item.id} className={styles.cartItem}>
+                        <Box className={styles.imageBox}>
                           <img src={primaryImg} alt={prod.title} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
                         </Box>
-                        <Box sx={{ flexGrow: 1 }}>
-                          <Typography variant="body1" sx={{ fontWeight: 600, mb: 0.5 }}>{prod.title}</Typography>
-                          <Typography variant="h6" sx={{ fontWeight: 700, mb: 2 }}>₹{Number(item.unitPrice).toLocaleString()}</Typography>
+                        <Box className={styles.itemInfo}>
+                          <Typography variant="body1" className={styles.itemTitle}>{prod.title}</Typography>
+                          {item.variant && (
+                            <Typography variant="caption" className={styles.itemVariantText}>
+                              Options: {Object.entries(item.variant.attributes || {}).map(([k, v]) => `${k}: ${v}`).join(', ')}
+                            </Typography>
+                          )}
+                          <Typography variant="h6" className={styles.itemPrice}>₹{Number(item.unitPrice).toLocaleString()}</Typography>
 
-                          <Box sx={{ display: 'flex', alignItems: 'center', gap: 3 }}>
-                            <Box sx={{ display: 'flex', alignItems: 'center', border: '1px solid #ccc', borderRadius: '4px' }}>
-                              <Button onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)} sx={{ minWidth: '24px', p: 0 }}>-</Button>
-                              <Typography sx={{ px: 1.5 }}>{item.quantity}</Typography>
-                              <Button onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)} sx={{ minWidth: '24px', p: 0 }}>+</Button>
+                          <Box className={styles.qtyRow}>
+                            <Box className={styles.qtyBox}>
+                              <Button onClick={() => handleUpdateQuantity(item.id, item.quantity - 1)} className={styles.qtyBtn}>-</Button>
+                              <Typography className={styles.qtyVal}>{item.quantity}</Typography>
+                              <Button onClick={() => handleUpdateQuantity(item.id, item.quantity + 1)} className={styles.qtyBtn}>+</Button>
                             </Box>
-                            <Button onClick={() => handleRemoveItem(item.id)} sx={{ color: '#212121', fontWeight: 600, minWidth: 'auto', p: 0 }}>REMOVE</Button>
+                            <Button onClick={() => handleRemoveItem(item.id)} className={styles.removeBtn}>REMOVE</Button>
                           </Box>
                         </Box>
                       </Box>
                     );
                   })}
-                  <Box sx={{ p: 3, display: 'flex', justifyContent: 'flex-end', backgroundColor: '#fff' }}>
+                  <Box className={styles.checkoutRow}>
                     <Button
                       variant="contained"
-                      sx={{ backgroundColor: '#fb641b', color: '#fff', fontWeight: 600, p: '12px 40px', borderRadius: '2px' }}
+                      className={styles.checkoutBtn}
                       onClick={handlePlaceOrder}
                     >
                       PLACE ORDER
@@ -151,23 +157,23 @@ export default function CartPage() {
           </Box>
 
           {items.length > 0 && (
-            <Box sx={{ width: { xs: '100%', md: '30%' } }}>
+            <Box className={styles.rightCol} sx={{ width: { xs: '100%', md: '30%' } }}>
               <Card sx={{ borderRadius: '2px', boxShadow: '0 1px 2px 0 rgba(0,0,0,0.1)' }}>
-                <Box sx={{ p: 2, borderBottom: '1px solid #f0f0f0' }}>
-                  <Typography variant="body2" sx={{ color: 'text.secondary', fontWeight: 600 }}>PRICE DETAILS</Typography>
+                <Box className={styles.priceDetailsTitle}>
+                  <Typography variant="body2" className={styles.priceDetailsLabel}>PRICE DETAILS</Typography>
                 </Box>
-                <CardContent sx={{ display: 'flex', flexDirection: 'column', gap: 2 }}>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                <CardContent className={styles.priceDetailsContent}>
+                  <Box className={styles.priceRow}>
                     <Typography>Price ({items.length} items)</Typography>
                     <Typography>₹{totalPrice.toLocaleString()}</Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between' }}>
+                  <Box className={styles.priceRow}>
                     <Typography>Delivery Charges</Typography>
-                    <Typography sx={{ color: 'green' }}>FREE</Typography>
+                    <Typography className={styles.freeText}>FREE</Typography>
                   </Box>
-                  <Box sx={{ display: 'flex', justifyContent: 'space-between', borderTop: '1px dashed #f0f0f0', pt: 2, mt: 1 }}>
-                    <Typography variant="h6" sx={{ fontWeight: 700 }}>Total Amount</Typography>
-                    <Typography variant="h6" sx={{ fontWeight: 700 }}>₹{totalPrice.toLocaleString()}</Typography>
+                  <Box className={styles.totalRow}>
+                    <Typography variant="h6" className={styles.totalText}>Total Amount</Typography>
+                    <Typography variant="h6" className={styles.totalText}>₹{totalPrice.toLocaleString()}</Typography>
                   </Box>
                 </CardContent>
               </Card>

@@ -4,6 +4,8 @@ import { Repository } from 'typeorm';
 import { Product } from './entities/product.entity';
 import { ProductImage } from './entities/product-image.entity';
 import { Wishlist } from './entities/wishlist.entity';
+import { ProductVariant } from './entities/product-variant.entity';
+import { ProductReview } from './entities/product-review.entity';
 
 @Injectable()
 export class ProductsService {
@@ -14,6 +16,10 @@ export class ProductsService {
     private readonly productImageRepository: Repository<ProductImage>,
     @InjectRepository(Wishlist)
     private readonly wishlistRepository: Repository<Wishlist>,
+    @InjectRepository(ProductVariant)
+    private readonly productVariantRepository: Repository<ProductVariant>,
+    @InjectRepository(ProductReview)
+    private readonly productReviewRepository: Repository<ProductReview>,
   ) {}
 
   async create(data: any) {
@@ -81,7 +87,13 @@ export class ProductsService {
   async findOne(id: string) {
     const product = await this.productRepository.findOne({
       where: { id },
-      relations: { images: true, category: true, seller: { sellerProfile: true } },
+      relations: {
+        images: true,
+        category: true,
+        seller: { sellerProfile: true },
+        variants: true,
+        reviews: { user: { customerProfile: true } },
+      },
     });
     if (!product) throw new NotFoundException('Product not found');
     return product;
@@ -135,6 +147,25 @@ export class ProductsService {
     return await this.wishlistRepository.find({
       where: { userId },
       relations: { product: { images: true } },
+    });
+  }
+
+  async createReview(productId: string, userId: string, data: any) {
+    const review = this.productReviewRepository.create({
+      productId,
+      userId,
+      orderId: data.orderId,
+      rating: Number(data.rating),
+      comment: data.comment,
+    });
+    return await this.productReviewRepository.save(review);
+  }
+
+  async findReviews(productId: string) {
+    return await this.productReviewRepository.find({
+      where: { productId },
+      relations: { user: { customerProfile: true } },
+      order: { createdAt: 'DESC' },
     });
   }
 }

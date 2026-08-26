@@ -39,6 +39,7 @@ export class OrdersService {
       return this.orderItemRepository.create({
         orderId: order.id,
         productId: item.productId,
+        variantId: item.variantId || null,
         sellerId: item.sellerId,
         productName: item.productName,
         quantity: item.quantity,
@@ -61,7 +62,7 @@ export class OrdersService {
 
   async findAll() {
     return await this.orderRepository.find({
-      relations: { items: true, customer: { customerProfile: true } },
+      relations: { items: { variant: true, product: { images: true } }, customer: { customerProfile: true } },
       order: { createdAt: 'DESC' },
     });
   }
@@ -69,7 +70,7 @@ export class OrdersService {
   async findOne(id: string) {
     const order = await this.orderRepository.findOne({
       where: { id },
-      relations: { items: true, customer: { customerProfile: true } },
+      relations: { items: { variant: true, product: { images: true } }, customer: { customerProfile: true } },
     });
     if (!order) throw new NotFoundException('Order not found');
     return order;
@@ -78,7 +79,7 @@ export class OrdersService {
   async findCustomerOrders(customerId: string) {
     return await this.orderRepository.find({
       where: { customerId },
-      relations: { items: true,  },
+      relations: { items: { variant: true, product: { images: true } } },
       order: { createdAt: 'DESC' },
     });
   }
@@ -86,7 +87,7 @@ export class OrdersService {
   async findSellerOrders(sellerId: string) {
     return await this.orderItemRepository.find({
       where: { sellerId },
-      relations: { order: true, product: { images: true } },
+      relations: { order: true, product: { images: true }, variant: true },
       order: { createdAt: 'DESC' },
     });
   }

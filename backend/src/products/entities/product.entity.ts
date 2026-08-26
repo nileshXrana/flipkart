@@ -12,6 +12,8 @@ import { ProductStatusEnum } from '../../common/enums/erd.enums';
 import { User } from '../../users/entities/user.entity';
 import { Category } from '../../categories/entities/category.entity';
 import { ProductImage } from './product-image.entity';
+import { ProductVariant } from './product-variant.entity';
+import { ProductReview } from './product-review.entity';
 
 @Entity('products')
 export class Product {
@@ -62,4 +64,10 @@ export class Product {
 
   @OneToMany(() => ProductImage, (image) => image.product)
   images!: ProductImage[];
+
+  @OneToMany(() => ProductVariant, (variant) => variant.product)
+  variants!: ProductVariant[];
+
+  @OneToMany(() => ProductReview, (review) => review.product)
+  reviews!: ProductReview[];
 }

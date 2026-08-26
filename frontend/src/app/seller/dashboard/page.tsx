@@ -23,21 +23,12 @@ import {
 } from "@mui/material";
 import { getUserThunk } from "@/features/users/user.action";
 import { useAppDispatch, useAppSelector } from "@/store";
-import {
-  getProducts,
-  createProduct,
-  updateProduct,
-  deleteProduct,
-} from "@/services/product.service";
+import { getProducts, createProduct, updateProduct, deleteProduct } from "@/services/product.service";
 import { getCategories } from "@/services/category.service";
-import {
-  getSellerOrders,
-  getSellerHistory,
-  updateOrderStatus,
-} from "@/services/order.service";
+import { getSellerOrders, getSellerHistory, updateOrderStatus } from "@/services/order.service";
 import { logout } from "@/services/auth.service";
 import UploadButton from "@/components/UploadButton";
-import Image from "next/image";
+import styles from "./dashboard.module.css";
 
 export default function SellerDashboardPage() {
   const router = useRouter();
@@ -45,7 +36,6 @@ export default function SellerDashboardPage() {
   const actualUser = user?.user || user;
 
   const [images, setImages] = React.useState<string[]>([]);
-
   const [activeTab, setActiveTab] = React.useState(0);
   const [products, setProducts] = React.useState<any[]>([]);
   const [categories, setCategories] = React.useState<any[]>([]);
@@ -93,9 +83,6 @@ export default function SellerDashboardPage() {
 
       const ordRes = await getSellerOrders(actualUser.id);
       setOrders(ordRes || []);
-
-      const earnRes = await getSellerHistory(actualUser.id);
-      // setEarnings(earnRes || []);
     } catch {}
     setLoading(false);
   }, [actualUser, productForm.categoryId]);
@@ -118,7 +105,6 @@ export default function SellerDashboardPage() {
         sellerId: actualUser.id,
         images: images,
       };
-      console.log(payload);
 
       if (isEditing && productForm.id) {
         await updateProduct(productForm.id, payload);
@@ -177,7 +163,7 @@ export default function SellerDashboardPage() {
 
   if (loading) {
     return (
-      <Box sx={{ display: "flex", justifyContent: "center", p: 8 }}>
+      <Box className={styles.loaderContainer}>
         <CircularProgress />
       </Box>
     );
@@ -185,7 +171,7 @@ export default function SellerDashboardPage() {
 
   if (!actualUser) {
     return (
-      <Box sx={{ p: 4, textAlign: "center" }}>
+      <Box className={styles.unauthorizedContainer}>
         <Typography variant="h6">
           Please login to access the Seller Dashboard
         </Typography>
@@ -206,18 +192,9 @@ export default function SellerDashboardPage() {
   );
 
   return (
-    <Box sx={{ minHeight: "100vh", backgroundColor: "#f1f3f6" }}>
-      <Box
-        sx={{
-          backgroundColor: "#2874f0",
-          color: "#fff",
-          p: 2,
-          display: "flex",
-          justifyContent: "space-between",
-          alignItems: "center",
-        }}
-      >
-        <Typography variant="h5" sx={{ fontWeight: 700, fontStyle: "italic" }}>
+    <Box className={styles.container}>
+      <Box className={styles.navbar}>
+        <Typography variant="h5" className={styles.navTitle}>
           Flipkart{" "}
           <span style={{ color: "#ffe500", fontSize: "16px" }}>
             Seller Panel
@@ -234,8 +211,8 @@ export default function SellerDashboardPage() {
         </Button>
       </Box>
 
-      <Box sx={{ maxWidth: "1200px", margin: "24px auto", p: 2 }}>
-        <Paper sx={{ mb: 3 }}>
+      <Box className={styles.mainContent}>
+        <Paper className={styles.tabsPaper}>
           <Tabs
             value={activeTab}
             onChange={(e, val) => setActiveTab(val)}
@@ -251,17 +228,11 @@ export default function SellerDashboardPage() {
         </Paper>
 
         {activeTab === 0 && (
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: { xs: "column", md: "row" },
-              gap: 3,
-            }}
-          >
-            <Box sx={{ width: { xs: "100%", md: "60%" } }}>
+          <Box className={styles.catalogLayout} sx={{ flexDirection: { xs: "column", md: "row" } }}>
+            <Box className={styles.catalogLeft} sx={{ width: { xs: "100%", md: "60%" } }}>
               <Card sx={{ borderRadius: "2px" }}>
-                <Box sx={{ p: 2, borderBottom: "1px solid #f0f0f0" }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                <Box className={styles.cardTitle}>
+                  <Typography variant="h6" className={styles.cardTitleText}>
                     My Products Catalog
                   </Typography>
                 </Box>
@@ -286,7 +257,7 @@ export default function SellerDashboardPage() {
                       ) : (
                         products.map((prod) => (
                           <TableRow key={prod.id}>
-                            <TableCell sx={{ fontWeight: 600 }}>
+                            <TableCell className={styles.boldCell}>
                               {prod.title}
                             </TableCell>
                             <TableCell>
@@ -329,10 +300,10 @@ export default function SellerDashboardPage() {
               </Card>
             </Box>
 
-            <Box sx={{ width: { xs: "100%", md: "40%" } }}>
+            <Box className={styles.catalogRight} sx={{ width: { xs: "100%", md: "40%" } }}>
               <Card sx={{ borderRadius: "2px" }}>
-                <Box sx={{ p: 2, borderBottom: "1px solid #f0f0f0" }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                <Box className={styles.cardTitle}>
+                  <Typography variant="h6" className={styles.cardTitleText}>
                     {isEditing ? "Edit Product" : "Add New Product"}
                   </Typography>
                 </Box>
@@ -342,7 +313,7 @@ export default function SellerDashboardPage() {
                       label="Product Title"
                       fullWidth
                       required
-                      sx={{ mb: 2 }}
+                      className={styles.formField}
                       value={productForm.title}
                       onChange={(e) =>
                         setProductForm({
@@ -357,7 +328,7 @@ export default function SellerDashboardPage() {
                       multiline
                       required
                       rows={3}
-                      sx={{ mb: 2 }}
+                      className={styles.formField}
                       value={productForm.description}
                       onChange={(e) =>
                         setProductForm({
@@ -371,7 +342,7 @@ export default function SellerDashboardPage() {
                       type="number"
                       fullWidth
                       required
-                      sx={{ mb: 2 }}
+                      className={styles.formField}
                       value={productForm.price}
                       onChange={(e) =>
                         setProductForm({
@@ -385,7 +356,7 @@ export default function SellerDashboardPage() {
                       type="number"
                       fullWidth
                       required
-                      sx={{ mb: 2 }}
+                      className={styles.formField}
                       value={productForm.stockQuantity}
                       onChange={(e) =>
                         setProductForm({
@@ -399,7 +370,7 @@ export default function SellerDashboardPage() {
                       label="Category"
                       fullWidth
                       required
-                      sx={{ mb: 2 }}
+                      className={styles.formField}
                       value={productForm.categoryId ?? ""}
                       onChange={(e) =>
                         setProductForm({
@@ -414,11 +385,8 @@ export default function SellerDashboardPage() {
                         </MenuItem>
                       ))}
                     </TextField>
-
-                    <Box
-                      className="form-group-item"
-                      sx={{ mb: 3, display: "flex", flexDirection: "column" }}
-                    >
+                    
+                    <Box className={styles.imageUploadGroup}>
                       <label htmlFor="image">Upload Product Images</label>
                       <br />
                       <UploadButton
@@ -434,40 +402,14 @@ export default function SellerDashboardPage() {
                         }}
                       />
                       {images.length > 0 && (
-                        <Box
-                          sx={{
-                            display: "flex",
-                            gap: 2,
-                            flexWrap: "wrap",
-                            mt: 2,
-                          }}
-                        >
+                        <Box className={styles.imagePreviewContainer}>
                           {images.map((url, i) => (
-                            <Box
-                              key={i}
-                              sx={{
-                                position: "relative",
-                                width: "100px",
-                                height: "100px",
-                                borderRadius: "8px",
-                                overflow: "hidden",
-                                border: "1px solid #e5e7eb",
-                                bgcolor: "#f3f4f6",
-                                display: "flex",
-                                alignItems: "center",
-                                justifyContent: "center",
-                                p: 0.5,
-                              }}
-                            >
+                            <Box key={i} className={styles.imageBox}>
                               <Box
                                 component="img"
                                 src={url}
                                 alt={`uploaded-${i}`}
-                                sx={{
-                                  maxWidth: "100%",
-                                  maxHeight: "100%",
-                                  objectFit: "contain",
-                                }}
+                                className={styles.uploadedImage}
                               />
                               <Button
                                 onClick={() =>
@@ -475,20 +417,7 @@ export default function SellerDashboardPage() {
                                     images.filter((_, idx) => idx !== i),
                                   )
                                 }
-                                sx={{
-                                  position: "absolute",
-                                  top: 2,
-                                  right: 2,
-                                  minWidth: "20px",
-                                  width: "20px",
-                                  height: "20px",
-                                  bgcolor: "rgba(0, 0, 0, 0.6)",
-                                  color: "white",
-                                  borderRadius: "50%",
-                                  fontSize: "0.75rem",
-                                  p: 0,
-                                  "&:hover": { bgcolor: "rgba(0, 0, 0, 0.8)" },
-                                }}
+                                className={styles.removeImageBtn}
                               >
                                 ×
                               </Button>
@@ -501,7 +430,7 @@ export default function SellerDashboardPage() {
                       select
                       label="Publish Status"
                       fullWidth
-                      sx={{ mb: 3 }}
+                      className={styles.formField}
                       value={productForm.status}
                       onChange={(e) =>
                         setProductForm({
@@ -514,7 +443,7 @@ export default function SellerDashboardPage() {
                       <MenuItem value="active">Active / Publish</MenuItem>
                     </TextField>
 
-                    <Box sx={{ display: "flex", gap: 2 }}>
+                    <Box className={styles.formActions}>
                       {isEditing && (
                         <Button
                           variant="outlined"
@@ -540,11 +469,7 @@ export default function SellerDashboardPage() {
                         type="submit"
                         variant="contained"
                         fullWidth
-                        sx={{
-                          backgroundColor: "#fb641b",
-                          color: "#fff",
-                          fontWeight: 600,
-                        }}
+                        className={styles.submitBtn}
                       >
                         {isEditing ? "Save Product" : "Add Product"}
                       </Button>
@@ -558,8 +483,8 @@ export default function SellerDashboardPage() {
 
         {activeTab === 1 && (
           <Card sx={{ borderRadius: "2px" }}>
-            <Box sx={{ p: 2, borderBottom: "1px solid #f0f0f0" }}>
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+            <Box className={styles.cardTitle}>
+              <Typography variant="h6" className={styles.cardTitleText}>
                 Manage Customer Orders
               </Typography>
             </Box>
@@ -584,17 +509,14 @@ export default function SellerDashboardPage() {
                   ) : (
                     orders.map((ord) => (
                       <TableRow key={ord.id}>
-                        <TableCell sx={{ fontWeight: 600 }}>
+                        <TableCell className={styles.boldCell}>
                           {ord.order?.orderNumber}
                         </TableCell>
                         <TableCell>
                           <Typography variant="body2">
                             {ord.order?.shippingFullName}
                           </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{ color: "text.secondary" }}
-                          >
+                          <Typography variant="caption" className={styles.textSecondary}>
                             Ph: {ord.order?.shippingMobileNumber}
                           </Typography>
                         </TableCell>
@@ -602,10 +524,7 @@ export default function SellerDashboardPage() {
                           <Typography variant="body2">
                             {ord.productName}
                           </Typography>
-                          <Typography
-                            variant="caption"
-                            sx={{ color: "text.secondary" }}
-                          >
+                          <Typography variant="caption" className={styles.textSecondary}>
                             Qty: {ord.quantity} | Total: ₹
                             {(ord.quantity * ord.unitPrice).toLocaleString()}
                           </Typography>
@@ -655,42 +574,21 @@ export default function SellerDashboardPage() {
         )}
 
         {activeTab === 2 && (
-          <Box
-            sx={{
-              display: "flex",
-              flexDirection: { xs: "column", md: "row" },
-              gap: 3,
-            }}
-          >
-            <Box sx={{ width: { xs: "100%", md: "30%" } }}>
-              <Card
-                sx={{
-                  textAlign: "center",
-                  p: 4,
-                  height: "100%",
-                  display: "flex",
-                  flexDirection: "column",
-                  justifyContent: "center",
-                }}
-              >
-                <Typography
-                  variant="h6"
-                  sx={{ color: "text.secondary", fontWeight: 600 }}
-                >
+          <Box className={styles.earningsRow} sx={{ flexDirection: { xs: "column", md: "row" } }}>
+            <Box className={styles.earningsCardCol} sx={{ width: { xs: "100%", md: "30%" } }}>
+              <Card className={styles.earningsCard}>
+                <Typography variant="h6" className={styles.earningsLabel}>
                   TOTAL EARNINGS
                 </Typography>
-                <Typography
-                  variant="h3"
-                  sx={{ color: "green", fontWeight: 700, mt: 2 }}
-                >
+                <Typography variant="h3" className={styles.earningsVal}>
                   ₹{totalEarnings.toLocaleString()}
                 </Typography>
               </Card>
             </Box>
-            <Box sx={{ width: { xs: "100%", md: "70%" } }}>
+            <Box className={styles.earningsLeftCol} sx={{ width: { xs: "100%", md: "70%" } }}>
               <Card sx={{ borderRadius: "2px" }}>
-                <Box sx={{ p: 2, borderBottom: "1px solid #f0f0f0" }}>
-                  <Typography variant="h6" sx={{ fontWeight: 600 }}>
+                <Box className={styles.cardTitle}>
+                  <Typography variant="h6" className={styles.cardTitleText}>
                     Transactions Log
                   </Typography>
                 </Box>
@@ -719,10 +617,7 @@ export default function SellerDashboardPage() {
                             <TableCell>
                               {txn.productName} (Qty: {txn.quantity})
                             </TableCell>
-                            <TableCell
-                              align="right"
-                              sx={{ color: "green", fontWeight: 600 }}
-                            >
+                            <TableCell align="right" className={styles.earningsVal}>
                               + ₹{Number(txn.amount).toLocaleString()}
                             </TableCell>
                           </TableRow>
@@ -738,68 +633,53 @@ export default function SellerDashboardPage() {
 
         {activeTab === 3 && (
           <Card sx={{ borderRadius: "2px" }}>
-            <Box sx={{ p: 2, borderBottom: "1px solid #f0f0f0" }}>
-              <Typography variant="h6" sx={{ fontWeight: 600 }}>
+            <Box className={styles.cardTitle}>
+              <Typography variant="h6" className={styles.cardTitleText}>
                 Business Profile Information
               </Typography>
             </Box>
-            <CardContent sx={{ p: 3 }}>
-              <Box sx={{ display: "flex", flexWrap: "wrap", gap: 3 }}>
-                <Box sx={{ width: "calc(50% - 12px)" }}>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                  >
+            <CardContent className={styles.cardContent}>
+              <Box className={styles.profileRow}>
+                <Box className={styles.profileCol}>
+                  <Typography variant="caption" className={styles.profileLabel}>
                     BUSINESS NAME
                   </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  <Typography variant="body1" className={styles.profileValue}>
                     {actualUser.sellerProfile?.businessName}
                   </Typography>
                 </Box>
-                <Box sx={{ width: "calc(50% - 12px)" }}>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                  >
+                <Box className={styles.profileCol}>
+                  <Typography variant="caption" className={styles.profileLabel}>
                     GSTIN
                   </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  <Typography variant="body1" className={styles.profileValue}>
                     {actualUser.sellerProfile?.gstin}
                   </Typography>
                 </Box>
-                <Box sx={{ width: "calc(50% - 12px)" }}>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                  >
+                <Box className={styles.profileCol}>
+                  <Typography variant="caption" className={styles.profileLabel}>
                     PAN CARD
                   </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  <Typography variant="body1" className={styles.profileValue}>
                     {actualUser.sellerProfile?.pancard}
                   </Typography>
                 </Box>
-                <Box sx={{ width: "calc(50% - 12px)" }}>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                  >
+                <Box className={styles.profileCol}>
+                  <Typography variant="caption" className={styles.profileLabel}>
                     BUSINESS TYPE
                   </Typography>
-                  <Typography variant="body1" sx={{ fontWeight: 600 }}>
+                  <Typography variant="body1" className={styles.profileValue}>
                     {actualUser.sellerProfile?.businessType?.replace(/_/g, " ")}
                   </Typography>
                 </Box>
-                <Box sx={{ width: "calc(50% - 12px)" }}>
-                  <Typography
-                    variant="caption"
-                    sx={{ color: "text.secondary" }}
-                  >
+                <Box className={styles.profileCol}>
+                  <Typography variant="caption" className={styles.profileLabel}>
                     VERIFICATION STATUS
                   </Typography>
                   <Typography
                     variant="body1"
+                    className={styles.verificationVal}
                     sx={{
-                      fontWeight: 700,
                       color: actualUser.sellerProfile?.isVerified
                         ? "green"
                         : "orange",

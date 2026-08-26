@@ -1,6 +1,6 @@
 import { Injectable, NotFoundException } from '@nestjs/common';
 import { InjectRepository } from '@nestjs/typeorm';
-import { Repository } from 'typeorm';
+import { Repository, IsNull } from 'typeorm';
 import { Cart } from './entities/cart.entity';
 import { CartItem } from './entities/cart-item.entity';
 
@@ -16,7 +16,7 @@ export class CartService {
   async getOrCreateCart(userId: string) {
     let cart = await this.cartRepository.findOne({
       where: { userId },
-      relations: { items: { product: { images: true } } },
+      relations: { items: { product: { images: true }, variant: true } },
     });
     if (!cart) {
       cart = this.cartRepository.create({ userId });
@@ -26,10 +26,14 @@ export class CartService {
     return cart;
   }
 
-  async addToCart(userId: string, productId: string, quantity: number, unitPrice: number) {
+  async addToCart(userId: string, productId: string, quantity: number, unitPrice: number, variantId?: string) {
     const cart = await this.getOrCreateCart(userId);
     let item = await this.cartItemRepository.findOne({
-      where: { cartId: cart.id, productId },
+      where: {
+        cartId: cart.id,
+        productId,
+        variantId: variantId ? variantId : IsNull(),
+      },
     });
 
     if (item) {
@@ -39,6 +43,7 @@ export class CartService {
       item = this.cartItemRepository.create({
         cartId: cart.id,
         productId,
+        variantId: variantId || undefined,
         quantity,
         unitPrice,
       });

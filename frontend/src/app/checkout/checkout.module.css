@@ -1,0 +1,110 @@
+.container {
+  max-width: 1248px;
+  margin: 16px auto;
+  padding: 16px;
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+  padding: 64px;
+}
+
+.layoutRow {
+  display: flex;
+  gap: 24px;
+}
+
+.leftCol {
+  width: 70%;
+}
+
+.rightCol {
+  width: 30%;
+}
+
+.cardHeader {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+  background-color: #2874f0;
+  color: #fff;
+}
+
+.cardHeaderTitle {
+  font-weight: 600;
+}
+
+.addressBox {
+  margin-bottom: 16px;
+  padding: 12px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.addressDetails {
+  margin-left: 8px;
+}
+
+.addressName {
+  font-weight: 600;
+}
+
+.addressText {
+  color: #666;
+  margin-top: 4px;
+}
+
+.paymentOption {
+  margin-bottom: 12px !important;
+}
+
+.confirmBtnContainer {
+  padding: 16px;
+  display: flex;
+  justify-content: flex-end;
+  background-color: #fff;
+}
+
+.confirmBtn {
+  background-color: #fb641b !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+  padding: 12px 40px !important;
+  border-radius: 2px !important;
+}
+
+.priceTitle {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.priceLabelText {
+  color: #666;
+  font-weight: 600;
+}
+
+.priceDetailsContent {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+
+.priceRow {
+  display: flex;
+  justify-content: space-between;
+}
+
+.freeText {
+  color: green;
+}
+
+.totalRow {
+  display: flex;
+  justify-content: space-between;
+  border-top: 1px dashed #f0f0f0;
+  padding-top: 16px;
+  margin-top: 8px;
+}
+
+.totalVal {
+  font-weight: 700;
+}

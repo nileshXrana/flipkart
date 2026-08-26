@@ -14,6 +14,7 @@ import { Category } from './categories/entities/category.entity';
 import { CategoriesModule } from './categories/categories.module';
 import { APP_GUARD } from '@nestjs/core';
 import { JwtAuthGuard } from './common/guards/jwt-auth.guard';
+import { RolesGuard } from './common/guards/role.guard';
 import { TokenModule } from './token/token.module';
 import { FeaturedBannersModule } from './featured-banners/featured-banners.module';
 
@@ -40,6 +41,10 @@ import { FeaturedBannersModule } from './featured-banners/featured-banners.modul
     {
       provide: APP_GUARD,
       useClass: JwtAuthGuard,
+    },
+    {
+      provide: APP_GUARD,
+      useClass: RolesGuard,
     },
   ],
 })

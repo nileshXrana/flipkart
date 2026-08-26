@@ -9,7 +9,7 @@ export const getCart = async (userId: string) => {
   return response.data;
 };
 
-export const addToCart = async (data: { userId: string; productId: string; quantity: number; unitPrice: number }) => {
+export const addToCart = async (data: { userId: string; productId: string; quantity: number; unitPrice: number; variantId?: string }) => {
   const response = await axios.post(`${API_URL}/cart/add`, data);
   return response.data;
 };

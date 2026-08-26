@@ -9,6 +9,7 @@ import {
 } from 'typeorm';
 import { Cart } from './cart.entity';
 import { Product } from '../../products/entities/product.entity';
+import { ProductVariant } from '../../products/entities/product-variant.entity';
 
 @Entity('cart_items')
 export class CartItem {
@@ -20,6 +21,9 @@ export class CartItem {
 
   @Column({ name: 'product_id' })
   productId!: string;
+
+  @Column({ name: 'variant_id', nullable: true })
+  variantId?: string;
 
   @Column({ default: 1 })
   quantity!: number;
@@ -40,4 +44,8 @@ export class CartItem {
   @ManyToOne(() => Product, { onDelete: 'CASCADE' })
   @JoinColumn({ name: 'product_id' })
   product!: Product;
+
+  @ManyToOne(() => ProductVariant, { onDelete: 'CASCADE', nullable: true })
+  @JoinColumn({ name: 'variant_id' })
+  variant?: ProductVariant;
 }

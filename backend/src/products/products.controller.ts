@@ -60,4 +60,18 @@ export class ProductsController {
   getWishlist(@Param('userId') userId: string) {
     return this.productsService.getWishlist(userId);
   }
+
+  @Post(':id/reviews')
+  createReview(
+    @Param('id') id: string,
+    @Body() body: any,
+  ) {
+    return this.productsService.createReview(id, body.userId, body);
+  }
+
+  @Get(':id/reviews')
+  @Public()
+  findReviews(@Param('id') id: string) {
+    return this.productsService.findReviews(id);
+  }
 }

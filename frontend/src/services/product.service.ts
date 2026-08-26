@@ -43,3 +43,13 @@ export const removeFromWishlist = async (userId: string, productId: string) => {
   const response = await axios.delete(`${API_URL}/products/wishlist/${userId}/${productId}`);
   return response.data;
 };
+
+export const createProductReview = async (productId: string, data: { rating: number; comment?: string; orderId?: string }) => {
+  const response = await axios.post(`${API_URL}/products/${productId}/reviews`, data);
+  return response.data;
+};
+
+export const getProductReviews = async (productId: string) => {
+  const response = await axios.get(`${API_URL}/products/${productId}/reviews`);
+  return response.data;
+};

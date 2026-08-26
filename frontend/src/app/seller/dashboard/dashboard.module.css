@@ -1,0 +1,194 @@
+.container {
+  min-height: 100vh;
+  background-color: #f1f3f6;
+}
+
+.loaderContainer {
+  display: flex;
+  justify-content: center;
+  padding: 64px;
+}
+
+.unauthorizedContainer {
+  padding: 32px;
+  text-align: center;
+}
+
+.navbar {
+  background-color: #2874f0;
+  color: #fff;
+  padding: 16px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+}
+
+.navTitle {
+  font-weight: 700;
+  font-style: italic;
+}
+
+.mainContent {
+  max-width: 1200px;
+  margin: 24px auto;
+  padding: 16px;
+}
+
+.tabsPaper {
+  margin-bottom: 24px;
+}
+
+.catalogLayout {
+  display: flex;
+  gap: 24px;
+}
+
+.catalogLeft {
+  width: 60%;
+}
+
+.catalogRight {
+  width: 40%;
+}
+
+.cardTitle {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cardTitleText {
+  font-weight: 600;
+}
+
+.boldCell {
+  font-weight: 600 !important;
+}
+
+.formField {
+  margin-bottom: 16px !important;
+}
+
+.imageUploadGroup {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.imagePreviewContainer {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.imageBox {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background-color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.uploadedImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.removeImageBtn {
+  position: absolute;
+  top: 2px;
+  right: 2px;
+  min-width: 20px !important;
+  width: 20px;
+  height: 20px;
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  color: white !important;
+  border-radius: 50% !important;
+  font-size: 12px !important;
+  padding: 0 !important;
+}
+
+.removeImageBtn:hover {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+.formActions {
+  display: flex;
+  gap: 16px;
+}
+
+.submitBtn {
+  background-color: #fb641b !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}
+
+.cardContent {
+  padding: 24px !important;
+}
+
+.textSecondary {
+  color: #666;
+}
+
+.earningsRow {
+  display: flex;
+  gap: 24px;
+}
+
+.earningsCardCol {
+  width: 30%;
+}
+
+.earningsCard {
+  text-align: center;
+  padding: 32px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.earningsLabel {
+  color: #666;
+  font-weight: 600;
+}
+
+.earningsVal {
+  color: green;
+  font-weight: 700;
+  margin-top: 16px;
+}
+
+.earningsLeftCol {
+  width: 70%;
+}
+
+.profileRow {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 24px;
+}
+
+.profileCol {
+  width: calc(50% - 12px);
+}
+
+.profileLabel {
+  color: #666;
+}
+
+.profileValue {
+  font-weight: 600;
+}
+
+.verificationVal {
+  font-weight: 700;
+}
