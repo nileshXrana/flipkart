@@ -191,7 +191,7 @@ export default function SellerDashboardPage() {
         })),
       };
 
-      console.log("Payload for create/update product:", payload);
+      console.log("Payload for product:", payload);
 
       // if (isEditing && productForm.id) {
       //   await updateProduct(productForm.id, payload);
@@ -400,7 +400,6 @@ export default function SellerDashboardPage() {
                 </TableContainer>
               </Card>
             </Box>
-
           </Box>
         )}
 
