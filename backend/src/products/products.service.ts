@@ -40,7 +40,7 @@ export class ProductsService {
           productId: product.id,
           imageUrl: url,
           sortOrder: index + 1,
-         isPrimary: index === 0,
+          isPrimary: index === 0,
         });
       });
       await this.productImageRepository.save(imgEntities);
@@ -49,7 +49,14 @@ export class ProductsService {
   }
 
   async findAll(query: any) {
-    const { search, categoryId, sellerId, status, page = 1, limit = 20 } = query;
+    const {
+      search,
+      categoryId,
+      sellerId,
+      status,
+      page = 1,
+      limit = 20,
+    } = query;
     const skip = (page - 1) * limit;
 
     const qb = this.productRepository
@@ -132,7 +139,9 @@ export class ProductsService {
   }
 
   async addToWishlist(userId: string, productId: string) {
-    const existing = await this.wishlistRepository.findOne({ where: { userId, productId } });
+    const existing = await this.wishlistRepository.findOne({
+      where: { userId, productId },
+    });
     if (existing) return existing;
     const wishlist = this.wishlistRepository.create({ userId, productId });
     return await this.wishlistRepository.save(wishlist);

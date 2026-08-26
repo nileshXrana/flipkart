@@ -16,8 +16,8 @@
 }
 
 .title {
-  font-weight: 600;
-  margin-bottom: 24px;
+  font-weight: 800 !important;
+  margin-bottom: 24px !important;
 }
 
 .emptyCard {

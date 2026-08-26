@@ -102,10 +102,10 @@
 }
 
 .removeImageBtn {
-  position: absolute;
+  position: absolute !important;
   top: 2px;
   right: 2px;
-  min-width: 20px !important;
+  min-width: 10px !important;
   width: 20px;
   height: 20px;
   background-color: rgba(0, 0, 0, 0.6) !important;
@@ -191,4 +191,31 @@
 
 .verificationVal {
   font-weight: 700;
+}
+
+.variantsTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500 !important;
+}
+
+.variantAttributesRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.variantAttributesBox {
+  display: flex;
+  gap: 16px;
+}
+
+.addProductForm {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.variantLabel {
+  font-weight: 500 !important;
+  text-decoration: underline;
 }

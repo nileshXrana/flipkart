@@ -7,6 +7,7 @@ import {
   Param,
   Delete,
   Query,
+  Req,
 } from '@nestjs/common';
 import { ProductsService } from './products.service';
 import CreateProductDto from './dto/create-product.dto';
@@ -62,11 +63,8 @@ export class ProductsController {
   }
 
   @Post(':id/reviews')
-  createReview(
-    @Param('id') id: string,
-    @Body() body: any,
-  ) {
-    return this.productsService.createReview(id, body.userId, body);
+  createReview(@Param('id') id: string, @Body() body: any, @Req() req: any) {
+    return this.productsService.createReview(id, req.user.id, body);
   }
 
   @Get(':id/reviews')

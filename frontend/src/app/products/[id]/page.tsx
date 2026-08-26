@@ -104,7 +104,7 @@ export default function ProductDetailPage() {
       return;
     }
     if (product.variants?.length > 0 && !selectedVariant) {
-      alert('Please select all product variants');
+      
       return;
     }
     try {
@@ -125,7 +125,7 @@ export default function ProductDetailPage() {
       return;
     }
     if (product.variants?.length > 0 && !selectedVariant) {
-      alert('Please select all product variants');
+      
       return;
     }
     try {

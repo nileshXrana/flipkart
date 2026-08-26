@@ -23,12 +23,22 @@ import {
 } from "@mui/material";
 import { getUserThunk } from "@/features/users/user.action";
 import { useAppDispatch, useAppSelector } from "@/store";
-import { getProducts, createProduct, updateProduct, deleteProduct } from "@/services/product.service";
+import {
+  getProducts,
+  createProduct,
+  updateProduct,
+  deleteProduct,
+} from "@/services/product.service";
 import { getCategories } from "@/services/category.service";
-import { getSellerOrders, getSellerHistory, updateOrderStatus } from "@/services/order.service";
+import {
+  getSellerOrders,
+  getSellerHistory,
+  updateOrderStatus,
+} from "@/services/order.service";
 import { logout } from "@/services/auth.service";
 import UploadButton from "@/components/UploadButton";
 import styles from "./dashboard.module.css";
+import { set } from "react-hook-form";
 
 export default function SellerDashboardPage() {
   const router = useRouter();
@@ -42,6 +52,57 @@ export default function SellerDashboardPage() {
   const [orders, setOrders] = React.useState<any[]>([]);
   const [earnings, setEarnings] = React.useState<any[]>([]);
   const [loading, setLoading] = React.useState(true);
+
+  // product variants
+  const [variants, setVariants] = React.useState<any[]>([]);
+  const [variantCount, setVariantCount] = React.useState(0);
+  const [attributeCount, setAttributeCount] = React.useState(0);
+  const [variantImages, setVariantImages] = React.useState<
+    { variant: number; image: string }[]
+  >([]);
+  const [variantAttributes, setVariantAttributes] = React.useState<
+    { variant: number; attribute: string; key: string; value: string }[]
+  >([]);
+
+  const handleVariantDataChange = (
+    index: number,
+    field: string,
+    value: any,
+  ) => {
+    setVariantData((prev) => {
+      const newData = [...prev];
+      newData[index] = { ...newData[index], [field]: value };
+      return newData;
+    });
+  };
+
+  const handleVariantAttributeChange = (
+    variantIndex: number,
+    attrIndex: number,
+    field: string,
+    value: any,
+  ) => {
+    setVariantData((prev) => {
+      const newData = [...prev];
+      newData[variantIndex] = {
+        ...newData[variantIndex],
+        attributes: newData[variantIndex].attributes.map((attr, idx) =>
+          idx === attrIndex ? { ...attr, [field]: value } : attr,
+        ),
+      };
+      return newData;
+    });
+  };
+
+  interface VariantData {
+    variant: number;
+    price: number;
+    stockQuantity: number;
+    attributes: { key: string; value: string }[];
+    images: string[];
+  }
+
+  const [variantData, setVariantData] = React.useState<VariantData[]>([]);
 
   const [productForm, setProductForm] = React.useState<any>({
     id: "",
@@ -95,6 +156,23 @@ export default function SellerDashboardPage() {
     e.preventDefault();
     if (!actualUser?.id) return;
     try {
+      // add variantImages to variantData
+      variantData.forEach((variant, index) => {
+        const variantImgs = variantImages.filter((v) => v.variant === index);
+        variant.images = variantImgs.map((v) => v.image);
+      });
+
+      // add variantAttributes to variantData
+      variantData.forEach((variant, index) => {
+        const variantAttrs = variantAttributes.filter(
+          (attr) => attr.variant === index,
+        );
+        variant.attributes = variantAttrs.map((attr) => ({
+          key: attr.key,
+          value: attr.value,
+        }));
+      });
+
       const payload = {
         title: productForm.title,
         description: productForm.description,
@@ -104,24 +182,40 @@ export default function SellerDashboardPage() {
         status: productForm.status,
         sellerId: actualUser.id,
         images: images,
+        variants: variantData.map((v, idx) => ({
+          variant: idx,
+          price: v.price,
+          stockQuantity: v.stockQuantity,
+          attributes: v.attributes,
+          images: v.images,
+        })),
       };
 
-      if (isEditing && productForm.id) {
-        await updateProduct(productForm.id, payload);
-      } else {
-        await createProduct(payload);
-      }
+      console.log("Payload for create/update product:", payload);
 
-      setProductForm({
-        id: "",
-        title: "",
-        description: "",
-        price: "",
-        stockQuantity: "",
-        categoryId: categories[0]?.id || "",
-        imageUrl: "",
-        status: "draft",
-      });
+      // if (isEditing && productForm.id) {
+      //   await updateProduct(productForm.id, payload);
+      // } else {
+      //   await createProduct(payload);
+      // }
+
+      // setProductForm({
+      //   id: "",
+      //   title: "",
+      //   description: "",
+      //   price: "",
+      //   stockQuantity: "",
+      //   categoryId: categories[0]?.id || "",
+      //   imageUrl: "",
+      //   status: "draft",
+      // });
+      // setImages([]);
+
+      // setVariantData([]);
+      // setVariantCount(0);
+      // setAttributeCount(0);
+      // setVariantImages([]);
+
       setIsEditing(false);
       fetchData();
     } catch {}
@@ -224,12 +318,19 @@ export default function SellerDashboardPage() {
             <Tab label="Customer Orders" />
             <Tab label="Earnings History" />
             <Tab label="Business Profile" />
+            <Tab label="Add Product" />
           </Tabs>
         </Paper>
 
         {activeTab === 0 && (
-          <Box className={styles.catalogLayout} sx={{ flexDirection: { xs: "column", md: "row" } }}>
-            <Box className={styles.catalogLeft} sx={{ width: { xs: "100%", md: "60%" } }}>
+          <Box
+            className={styles.catalogLayout}
+            sx={{ flexDirection: { xs: "column", md: "row" } }}
+          >
+            <Box
+              className={styles.catalogLeft}
+              sx={{ width: { xs: "100%", md: "60%" } }}
+            >
               <Card sx={{ borderRadius: "2px" }}>
                 <Box className={styles.cardTitle}>
                   <Typography variant="h6" className={styles.cardTitleText}>
@@ -300,184 +401,6 @@ export default function SellerDashboardPage() {
               </Card>
             </Box>
 
-            <Box className={styles.catalogRight} sx={{ width: { xs: "100%", md: "40%" } }}>
-              <Card sx={{ borderRadius: "2px" }}>
-                <Box className={styles.cardTitle}>
-                  <Typography variant="h6" className={styles.cardTitleText}>
-                    {isEditing ? "Edit Product" : "Add New Product"}
-                  </Typography>
-                </Box>
-                <CardContent>
-                  <form onSubmit={handleCreateOrUpdateProduct}>
-                    <TextField
-                      label="Product Title"
-                      fullWidth
-                      required
-                      className={styles.formField}
-                      value={productForm.title}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          title: e.target.value,
-                        })
-                      }
-                    />
-                    <TextField
-                      label="Description"
-                      fullWidth
-                      multiline
-                      required
-                      rows={3}
-                      className={styles.formField}
-                      value={productForm.description}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          description: e.target.value,
-                        })
-                      }
-                    />
-                    <TextField
-                      label="Price (₹)"
-                      type="number"
-                      fullWidth
-                      required
-                      className={styles.formField}
-                      value={productForm.price}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          price: e.target.value,
-                        })
-                      }
-                    />
-                    <TextField
-                      label="Stock Quantity"
-                      type="number"
-                      fullWidth
-                      required
-                      className={styles.formField}
-                      value={productForm.stockQuantity}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          stockQuantity: e.target.value,
-                        })
-                      }
-                    />
-                    <TextField
-                      select
-                      label="Category"
-                      fullWidth
-                      required
-                      className={styles.formField}
-                      value={productForm.categoryId ?? ""}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          categoryId: e.target.value,
-                        })
-                      }
-                    >
-                      {categories.map((cat) => (
-                        <MenuItem key={cat.id} value={cat.id}>
-                          {cat.name}
-                        </MenuItem>
-                      ))}
-                    </TextField>
-                    
-                    <Box className={styles.imageUploadGroup}>
-                      <label htmlFor="image">Upload Product Images</label>
-                      <br />
-                      <UploadButton
-                        signatureEndpoint="/api/sign-cloudinary-params"
-                        className="seller-input"
-                        onSuccess={(result: {
-                          info: { secure_url: string };
-                        }) => {
-                          setImages((prev) => [
-                            ...prev,
-                            result.info.secure_url,
-                          ]);
-                        }}
-                      />
-                      {images.length > 0 && (
-                        <Box className={styles.imagePreviewContainer}>
-                          {images.map((url, i) => (
-                            <Box key={i} className={styles.imageBox}>
-                              <Box
-                                component="img"
-                                src={url}
-                                alt={`uploaded-${i}`}
-                                className={styles.uploadedImage}
-                              />
-                              <Button
-                                onClick={() =>
-                                  setImages(
-                                    images.filter((_, idx) => idx !== i),
-                                  )
-                                }
-                                className={styles.removeImageBtn}
-                              >
-                                ×
-                              </Button>
-                            </Box>
-                          ))}
-                        </Box>
-                      )}
-                    </Box>
-                    <TextField
-                      select
-                      label="Publish Status"
-                      fullWidth
-                      className={styles.formField}
-                      value={productForm.status}
-                      onChange={(e) =>
-                        setProductForm({
-                          ...productForm,
-                          status: e.target.value,
-                        })
-                      }
-                    >
-                      <MenuItem value="draft">Save as Draft</MenuItem>
-                      <MenuItem value="active">Active / Publish</MenuItem>
-                    </TextField>
-
-                    <Box className={styles.formActions}>
-                      {isEditing && (
-                        <Button
-                          variant="outlined"
-                          fullWidth
-                          onClick={() => {
-                            setIsEditing(false);
-                            setProductForm({
-                              id: "",
-                              title: "",
-                              description: "",
-                              price: "",
-                              stockQuantity: "",
-                              categoryId: categories[0]?.id || "",
-                              imageUrl: "",
-                              status: "draft",
-                            });
-                          }}
-                        >
-                          Cancel
-                        </Button>
-                      )}
-                      <Button
-                        type="submit"
-                        variant="contained"
-                        fullWidth
-                        className={styles.submitBtn}
-                      >
-                        {isEditing ? "Save Product" : "Add Product"}
-                      </Button>
-                    </Box>
-                  </form>
-                </CardContent>
-              </Card>
-            </Box>
           </Box>
         )}
 
@@ -516,7 +439,10 @@ export default function SellerDashboardPage() {
                           <Typography variant="body2">
                             {ord.order?.shippingFullName}
                           </Typography>
-                          <Typography variant="caption" className={styles.textSecondary}>
+                          <Typography
+                            variant="caption"
+                            className={styles.textSecondary}
+                          >
                             Ph: {ord.order?.shippingMobileNumber}
                           </Typography>
                         </TableCell>
@@ -524,7 +450,10 @@ export default function SellerDashboardPage() {
                           <Typography variant="body2">
                             {ord.productName}
                           </Typography>
-                          <Typography variant="caption" className={styles.textSecondary}>
+                          <Typography
+                            variant="caption"
+                            className={styles.textSecondary}
+                          >
                             Qty: {ord.quantity} | Total: ₹
                             {(ord.quantity * ord.unitPrice).toLocaleString()}
                           </Typography>
@@ -574,8 +503,14 @@ export default function SellerDashboardPage() {
         )}
 
         {activeTab === 2 && (
-          <Box className={styles.earningsRow} sx={{ flexDirection: { xs: "column", md: "row" } }}>
-            <Box className={styles.earningsCardCol} sx={{ width: { xs: "100%", md: "30%" } }}>
+          <Box
+            className={styles.earningsRow}
+            sx={{ flexDirection: { xs: "column", md: "row" } }}
+          >
+            <Box
+              className={styles.earningsCardCol}
+              sx={{ width: { xs: "100%", md: "30%" } }}
+            >
               <Card className={styles.earningsCard}>
                 <Typography variant="h6" className={styles.earningsLabel}>
                   TOTAL EARNINGS
@@ -585,7 +520,10 @@ export default function SellerDashboardPage() {
                 </Typography>
               </Card>
             </Box>
-            <Box className={styles.earningsLeftCol} sx={{ width: { xs: "100%", md: "70%" } }}>
+            <Box
+              className={styles.earningsLeftCol}
+              sx={{ width: { xs: "100%", md: "70%" } }}
+            >
               <Card sx={{ borderRadius: "2px" }}>
                 <Box className={styles.cardTitle}>
                   <Typography variant="h6" className={styles.cardTitleText}>
@@ -617,7 +555,10 @@ export default function SellerDashboardPage() {
                             <TableCell>
                               {txn.productName} (Qty: {txn.quantity})
                             </TableCell>
-                            <TableCell align="right" className={styles.earningsVal}>
+                            <TableCell
+                              align="right"
+                              className={styles.earningsVal}
+                            >
                               + ₹{Number(txn.amount).toLocaleString()}
                             </TableCell>
                           </TableRow>
@@ -692,7 +633,388 @@ export default function SellerDashboardPage() {
                 </Box>
               </Box>
             </CardContent>
+            d
           </Card>
+        )}
+
+        {activeTab == 4 && (
+          <Box
+            className={styles.addProductForm}
+            sx={{ width: { xs: "100%", md: "100%" } }}
+          >
+            <Card sx={{ borderRadius: "2px" }}>
+              <Box className={styles.cardTitle}>
+                <Typography variant="h6" className={styles.cardTitleText}>
+                  {isEditing ? "Edit Product" : "Add New Product"}
+                </Typography>
+              </Box>
+              <CardContent>
+                <form onSubmit={handleCreateOrUpdateProduct}>
+                  <TextField
+                    label="Product Title"
+                    fullWidth
+                    required
+                    className={styles.formField}
+                    value={productForm.title}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        title: e.target.value,
+                      })
+                    }
+                  />
+                  <TextField
+                    label="Description"
+                    fullWidth
+                    multiline
+                    required
+                    rows={3}
+                    className={styles.formField}
+                    value={productForm.description}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        description: e.target.value,
+                      })
+                    }
+                  />
+                  <Box sx={{ display: "flex", gap: 2 }}>
+                    <TextField
+                      label="Price (₹)"
+                      type="number"
+                      fullWidth
+                      required
+                      className={styles.formField}
+                      value={productForm.price}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          price: e.target.value,
+                        })
+                      }
+                    />
+                    <TextField
+                      label="Stock Quantity"
+                      type="number"
+                      fullWidth
+                      required
+                      className={styles.formField}
+                      value={productForm.stockQuantity}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          stockQuantity: e.target.value,
+                        })
+                      }
+                    />
+                    <TextField
+                      select
+                      label="Category"
+                      fullWidth
+                      required
+                      className={styles.formField}
+                      value={productForm.categoryId ?? ""}
+                      onChange={(e) =>
+                        setProductForm({
+                          ...productForm,
+                          categoryId: e.target.value,
+                        })
+                      }
+                    >
+                      {categories.map((cat) => (
+                        <MenuItem key={cat.id} value={cat.id}>
+                          {cat.name}
+                        </MenuItem>
+                      ))}
+                    </TextField>
+                  </Box>
+
+                  <Box className={styles.imageUploadGroup}>
+                    <label htmlFor="image">Upload Product Images</label>
+                    <br />
+                    <UploadButton
+                      signatureEndpoint="/api/sign-cloudinary-params"
+                      className="seller-input"
+                      onSuccess={(result: { info: { secure_url: string } }) => {
+                        setImages((prev) => [...prev, result.info.secure_url]);
+                      }}
+                    />
+                    {images.length > 0 && (
+                      <Box className={styles.imagePreviewContainer}>
+                        {images.map((url, i) => (
+                          <Box key={i} className={styles.imageBox}>
+                            <Box
+                              component="img"
+                              src={url}
+                              alt={`uploaded-${i}`}
+                              className={styles.uploadedImage}
+                            />
+                            <Button
+                              onClick={() =>
+                                setImages(images.filter((_, idx) => idx !== i))
+                              }
+                              className={styles.removeImageBtn}
+                            >
+                              ×
+                            </Button>
+                          </Box>
+                        ))}
+                      </Box>
+                    )}
+                  </Box>
+                  <TextField
+                    select
+                    label="Publish Status"
+                    fullWidth
+                    className={styles.formField}
+                    value={productForm.status}
+                    onChange={(e) =>
+                      setProductForm({
+                        ...productForm,
+                        status: e.target.value,
+                      })
+                    }
+                  >
+                    <MenuItem value="draft">Save as Draft</MenuItem>
+                    <MenuItem value="active">Active / Publish</MenuItem>
+                  </TextField>
+
+                  <Box className={styles.variantsSection}>
+                    <Typography
+                      variant="subtitle1"
+                      className={styles.variantsTitle}
+                    >
+                      Product Variants (Optional)
+                      <Button
+                        disabled={variantCount >= 5}
+                        variant="text"
+                        onClick={() => setVariantCount(variantCount + 1)}
+                      >
+                        + Add Variant
+                      </Button>
+                    </Typography>
+
+                    {Array.from({ length: variantCount }).map((_, idx) => (
+                      <Box key={idx} className={styles.variantRow}>
+                        <Typography
+                          variant="body2"
+                          className={styles.variantLabel}
+                        >
+                          Variant {idx + 1}
+                        </Typography>
+                        <Box sx={{ display: "flex", gap: 2 }}>
+                          <TextField
+                            variant="standard"
+                            type="number"
+                            label="Variant Price (₹)"
+                            fullWidth
+                            className={styles.formField}
+                            value={variantData[idx]?.price || ""}
+                            onChange={(e) =>
+                              handleVariantDataChange(
+                                idx,
+                                "price",
+                                e.target.value,
+                              )
+                            }
+                          />
+                          <TextField
+                            variant="standard"
+                            type="number"
+                            label="Variant Stock Quantity"
+                            fullWidth
+                            className={styles.formField}
+                            value={variantData[idx]?.stockQuantity || ""}
+                            onChange={(e) =>
+                              handleVariantDataChange(
+                                idx,
+                                "stockQuantity",
+                                e.target.value,
+                              )
+                            }
+                          />
+                        </Box>
+                        <Box className={styles.variantAttributesRow}>
+                          <Button
+                            disabled={attributeCount >= 5}
+                            onClick={() =>
+                              setAttributeCount(attributeCount + 1)
+                            }
+                          >
+                            + Add Variant Attributes
+                          </Button>
+                        </Box>
+                        {Array.from({ length: attributeCount }).map(
+                          (_, attrIdx) => (
+                            <Box
+                              key={attrIdx}
+                              className={styles.variantAttributesBox}
+                            >
+                              <TextField
+                                label="Attribute Key"
+                                fullWidth
+                                className={styles.formField}
+                                // add value as idx and attrIdx to find the correct attribute in variantAttributes
+                                value={
+                                  variantAttributes.find(
+                                    (attr) =>
+                                      attr.variant === idx &&
+                                      attr.attribute === `attr-${attrIdx}`,
+                                  )?.key || ""
+                                }
+                                onChange={(e) =>
+                                  setVariantAttributes((prev) => {
+                                    const existingAttrIndex = prev.findIndex(
+                                      (attr) =>
+                                        attr.variant === idx &&
+                                        attr.attribute === `attr-${attrIdx}`,
+                                    );
+                                    if (existingAttrIndex !== -1) {
+                                      const updatedAttrs = [...prev];
+                                      updatedAttrs[existingAttrIndex].key =
+                                        e.target.value;
+                                      return updatedAttrs;
+                                    } else {
+                                      return [
+                                        ...prev,
+                                        {
+                                          variant: idx,
+                                          attribute: `attr-${attrIdx}`,
+                                          key: e.target.value,
+                                          value: "",
+                                        },
+                                      ];
+                                    }
+                                  })
+                                }
+                              />
+                              <TextField
+                                label="Attribute Value"
+                                fullWidth
+                                className={styles.formField}
+                                value={
+                                  variantAttributes.find(
+                                    (attr) =>
+                                      attr.variant === idx &&
+                                      attr.attribute === `attr-${attrIdx}`,
+                                  )?.value || ""
+                                }
+                                onChange={(e) =>
+                                  setVariantAttributes((prev) => {
+                                    const existingAttrIndex = prev.findIndex(
+                                      (attr) =>
+                                        attr.variant === idx &&
+                                        attr.attribute === `attr-${attrIdx}`,
+                                    );
+                                    if (existingAttrIndex !== -1) {
+                                      const updatedAttrs = [...prev];
+                                      updatedAttrs[existingAttrIndex].value =
+                                        e.target.value;
+                                      return updatedAttrs;
+                                    } else {
+                                      return [
+                                        ...prev,
+                                        {
+                                          variant: idx,
+                                          attribute: `attr-${attrIdx}`,
+                                          key: "",
+                                          value: e.target.value,
+                                        },
+                                      ];
+                                    }
+                                  })
+                                }
+                              />
+                            </Box>
+                          ),
+                        )}
+
+                        <Box className={styles.imageUploadGroup}>
+                          <label htmlFor="image">Upload Variant Images</label>
+                          <br />
+                          <UploadButton
+                            signatureEndpoint="/api/sign-cloudinary-params"
+                            className="seller-input"
+                            onSuccess={(result: {
+                              info: { secure_url: string };
+                            }) => {
+                              setVariantImages((prev) => [
+                                ...prev,
+                                {
+                                  variant: idx,
+                                  image: result.info.secure_url,
+                                },
+                              ]);
+                            }}
+                          />
+                          {variantImages.length > 0 && (
+                            <Box className={styles.imagePreviewContainer}>
+                              {variantImages
+                                .filter((v) => v.variant === idx)
+                                .map((variantImage, i) => (
+                                  <Box key={i} className={styles.imageBox}>
+                                    <Box
+                                      component="img"
+                                      src={variantImage.image}
+                                      alt={`uploaded-${i}`}
+                                      className={styles.uploadedImage}
+                                    />
+                                    <Button
+                                      onClick={() =>
+                                        setVariantImages(
+                                          variantImages.filter(
+                                            (_, idx) => idx !== i,
+                                          ),
+                                        )
+                                      }
+                                      className={styles.removeImageBtn}
+                                    >
+                                      ×
+                                    </Button>
+                                  </Box>
+                                ))}
+                            </Box>
+                          )}
+                        </Box>
+                      </Box>
+                    ))}
+                  </Box>
+
+                  <Box className={styles.formActions}>
+                    {isEditing && (
+                      <Button
+                        variant="outlined"
+                        fullWidth
+                        onClick={() => {
+                          setIsEditing(false);
+                          setProductForm({
+                            id: "",
+                            title: "",
+                            description: "",
+                            price: "",
+                            stockQuantity: "",
+                            categoryId: categories[0]?.id || "",
+                            imageUrl: "",
+                            status: "draft",
+                          });
+                        }}
+                      >
+                        Cancel
+                      </Button>
+                    )}
+                    <Button
+                      type="submit"
+                      variant="contained"
+                      fullWidth
+                      className={styles.submitBtn}
+                    >
+                      {isEditing ? "Save Product" : "Add Product"}
+                    </Button>
+                  </Box>
+                </form>
+              </CardContent>
+            </Card>
+          </Box>
         )}
       </Box>
     </Box>
