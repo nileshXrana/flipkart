@@ -77,37 +77,69 @@ export class ProductsService {
       page = 1,
       limit = 20,
     } = query;
-    const skip = (page - 1) * limit;
 
-    const qb = this.productRepository
-      .createQueryBuilder('product')
-      .leftJoinAndSelect('product.images', 'images')
-      .leftJoinAndSelect('product.category', 'category')
-      .leftJoinAndSelect('product.seller', 'seller')
-      .skip(skip)
-      .take(limit)
-      .orderBy('product.createdAt', 'DESC');
+    let products = await this.productRepository.find({
+      relations: {
+        images: true,
+        category: true,
+        seller: { sellerProfile: true },
+        variants: true,
+      },
+      order: { createdAt: 'DESC' },
+    });
 
     if (status) {
-      qb.andWhere('product.status = :status', { status });
+      products = products.filter((product) => product.status === status);
     }
     if (categoryId) {
-      qb.andWhere('product.categoryId = :categoryId', { categoryId });
-    }
-    if (sellerId) {
-      qb.andWhere('product.sellerId = :sellerId', { sellerId });
-    }
-    if (search) {
-      qb.andWhere(
-        '(product.title ILIKE :search OR product.description ILIKE :search)',
-        { search: `%${search}%` },
+      products = products.filter(
+        (product) => product.categoryId === categoryId,
       );
     }
+    if (sellerId) {
+      products = products.filter((product) => product.sellerId === sellerId);
+    }
+    if (search) {
+      products = products.filter((product) => {
+        return (
+          product.title.toLowerCase().includes(search.toLowerCase()) ||
+          product.description.toLowerCase().includes(search.toLowerCase())
+        );
+      });
+    }
 
-    const [data, total] = await qb.getManyAndCount();
+    // add product name and description to each product variant in the response
+    let variants = await this.productVariantRepository.find({
+      relations: {
+        product: true,
+      },
+      order: { createdAt: 'DESC' },
+    });
+
+    if (search) {
+      variants = variants.filter((variant) => {
+        return (
+          variant.product.title.toLowerCase().includes(search.toLowerCase()) ||
+          variant.product.description
+            .toLowerCase()
+            .includes(search.toLowerCase())
+        );
+      });
+    }
+
+    let allProducts = [...products, ...variants];
+    const skip = (page - 1) * limit;
+    allProducts = allProducts.slice(skip, skip + limit);
+    // console.log(allProducts);
+
     return {
-      data,
-      meta: { total, page, limit, totalPages: Math.ceil(total / limit) },
+      data: allProducts,
+      meta: {
+        total: allProducts.length,
+        page,
+        limit,
+        totalPages: Math.ceil(allProducts.length / limit),
+      },
     };
   }
 
@@ -122,35 +154,51 @@ export class ProductsService {
         reviews: { user: { customerProfile: true } },
       },
     });
-    if (!product) throw new NotFoundException('Product not found');
-    return product;
+
+    const variant = await this.productVariantRepository.findOne({
+      where: { id },
+      relations: {
+        product: {
+          images: true,
+          category: true,
+          seller: { sellerProfile: true },
+          variants: true,
+          reviews: { user: { customerProfile: true } },
+        },
+      },
+    });
+
+    if (!product && !variant) {
+      throw new NotFoundException(`Product with id ${id} not found`);
+    }
+    return product || variant;
   }
 
   async update(id: string, data: any) {
-    const product = await this.findOne(id);
-    Object.assign(product, {
-      categoryId: data.categoryId,
-      title: data.title,
-      description: data.description,
-      price: data.price,
-      stockQuantity: data.stockQuantity,
-      status: data.status,
-    });
-    await this.productRepository.save(product);
+    // const product = await this.findOne(id);
+    // Object.assign(product, {
+    //   categoryId: data.categoryId,
+    //   title: data.title,
+    //   description: data.description,
+    //   price: data.price,
+    //   stockQuantity: data.stockQuantity,
+    //   status: data.status,
+    // });
+    // await this.productRepository.save(product);
 
-    if (data.images) {
-      await this.productImageRepository.delete({ productId: id });
-      const imgEntities = data.images.map((url: string, index: number) => {
-        return this.productImageRepository.create({
-          productId: id,
-          imageUrl: url,
-          sortOrder: index + 1,
-          isPrimary: index === 0,
-        });
-      });
-      await this.productImageRepository.save(imgEntities);
-    }
-    return this.findOne(id);
+    // if (data.images) {
+    //   await this.productImageRepository.delete({ productId: id });
+    //   const imgEntities = data.images.map((url: string, index: number) => {
+    //     return this.productImageRepository.create({
+    //       productId: id,
+    //       imageUrl: url,
+    //       sortOrder: index + 1,
+    //       isPrimary: index === 0,
+    //     });
+    //   });
+    //   await this.productImageRepository.save(imgEntities);
+    // }
+    // return this.findOne(id);
   }
 
   async remove(id: string) {

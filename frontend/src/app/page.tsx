@@ -64,8 +64,6 @@ function HomeContent() {
         .catch((error) => {
           console.log(error);
         });
-
-      console.log("Featured Banners:", banner);
     };
 
     getData();
@@ -333,8 +331,7 @@ function HomeContent() {
             ) : (
               products.map((prod) => {
                 const primaryImg =
-                  prod.images?.[0]?.imageUrl ||
-                  "https://via.placeholder.com/200";
+                  prod.images?.[0]?.imageUrl || prod.images?.[0];
                 return (
                   <Box
                     key={prod.id}
@@ -391,7 +388,7 @@ function HomeContent() {
                             mb: 1,
                           }}
                         >
-                          {prod.title}
+                          {prod.title || prod.product.title}
                         </Typography>
                         <Typography
                           variant="body1"

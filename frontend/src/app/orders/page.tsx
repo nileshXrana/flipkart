@@ -301,7 +301,6 @@ function OrdersContent() {
                           </Box>
 
                           {order.status === "delivered" && (
-                            
                             <Box className={styles.orderActions}>
                               <Typography
                                 variant="caption"
@@ -380,7 +379,21 @@ function OrdersContent() {
                           >
                             {steps.map((label) => (
                               <Step key={label}>
-                                <StepLabel>{label}</StepLabel>
+                                <StepLabel>
+                                  {label}
+                                  <br />
+              
+                                  {getActiveStep(order.status) >=
+                                    steps.indexOf(label) && (
+                                    <img
+                                      src={`/truck.png`}
+                                      alt="Truck"
+                                      className={styles.truckImage}
+                                      width={50}
+                                      height={50}
+                                    />
+                                  )}
+                                </StepLabel>
                               </Step>
                             ))}
                           </Stepper>

@@ -65,7 +65,7 @@ const Catalog = ({
                           fontWeight: 600,
                         }}
                       >
-                        {prod.status.toUpperCase()}
+                        {prod.status}
                       </span>
                     </TableCell>
                     <TableCell align="right">

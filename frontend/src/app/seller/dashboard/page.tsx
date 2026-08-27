@@ -190,27 +190,31 @@ export default function SellerDashboardPage() {
 
       console.log("Payload for product:", payload);
 
-      // if (isEditing && productForm.id) {
-      //   await updateProduct(productForm.id, payload);
-      // } else {
-      //   await createProduct(payload);
-      // }
+      if (isEditing && productForm.id) {
+        await updateProduct(productForm.id, payload);
+      } else {
+        await createProduct(payload);
+      }
 
-      // setProductForm({
-      //   id: "",
-      //   title: "",
-      //   description: "",
-      //   price: "",
-      //   stockQuantity: "",
-      //   categoryId: categories[0]?.id || "",
-      //   imageUrl: "",
-      //   status: "draft",
-      // });
-      // setImages([]);
-      // setVariantData([]);
-      // setVariantCount(0);
-      // setAttributeCount(0);
-      // setVariantImages([]);
+      // reset product form
+      setProductForm({
+        id: "",
+        title: "",
+        description: "",
+        price: "",
+        stockQuantity: "",
+        categoryId: categories[0]?.id || "",
+        imageUrl: "",
+        status: "draft",
+      });
+      setImages([]);
+      setAttributes([]);
+
+      // reset product variants
+      setVariantData([]);
+      setVariantCount(0);
+      setAttributeCount(0);
+      setVariantImages([]);
 
       setIsEditing(false);
       fetchData();

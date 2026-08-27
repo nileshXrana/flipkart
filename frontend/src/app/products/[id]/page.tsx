@@ -1,16 +1,29 @@
-'use client';
+"use client";
 
-import * as React from 'react';
-import { useRouter, useParams } from 'next/navigation';
-import { Box, Button, Typography, CircularProgress, IconButton, Rating } from '@mui/material';
-import FavoriteBorderIcon from '@mui/icons-material/FavoriteBorder';
-import FavoriteIcon from '@mui/icons-material/Favorite';
-import PrimarySearchAppBar from '@/components/appbar';
-import { useAppSelector } from '@/store';
-import { getProductById, getWishlist, addToWishlist, removeFromWishlist, getProductReviews } from '@/services/product.service';
-import { addToCart } from '@/services/cart.service';
-import { getAddresses } from '@/services/address.service';
-import styles from './product-detail.module.css';
+import * as React from "react";
+import { useRouter, useParams } from "next/navigation";
+import {
+  Box,
+  Button,
+  Typography,
+  CircularProgress,
+  IconButton,
+  Rating,
+} from "@mui/material";
+import FavoriteBorderIcon from "@mui/icons-material/FavoriteBorder";
+import FavoriteIcon from "@mui/icons-material/Favorite";
+import PrimarySearchAppBar from "@/components/appbar";
+import { useAppSelector } from "@/store";
+import {
+  getProductById,
+  getWishlist,
+  addToWishlist,
+  removeFromWishlist,
+  getProductReviews,
+} from "@/services/product.service";
+import { addToCart } from "@/services/cart.service";
+import { getAddresses } from "@/services/address.service";
+import styles from "./product-detail.module.css";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -23,31 +36,33 @@ export default function ProductDetailPage() {
   const [loading, setLoading] = React.useState(true);
   const [quantity, setQuantity] = React.useState(1);
   const [inWishlist, setInWishlist] = React.useState(false);
-  const [activeImage, setActiveImage] = React.useState('');
+  const [activeImage, setActiveImage] = React.useState("");
   const [reviews, setReviews] = React.useState<any[]>([]);
 
-  const [selectedAttributes, setSelectedAttributes] = React.useState<Record<string, string>>({});
+  const [selectedAttributes, setSelectedAttributes] = React.useState<
+    Record<string, string>
+  >({});
   const [selectedVariant, setSelectedVariant] = React.useState<any>(null);
 
   React.useEffect(() => {
     setLoading(true);
     getProductById(prodId)
-      .then(data => {
+      .then((data) => {
         setProduct(data);
-        setActiveImage(data.images?.[0]?.imageUrl || 'https://via.placeholder.com/350');
+        setActiveImage(data.images?.[0]?.imageUrl || data.images?.[0] || "");
       })
       .catch(() => {})
       .finally(() => setLoading(false));
 
     getProductReviews(prodId)
-      .then(res => {
+      .then((res) => {
         setReviews(res || []);
       })
       .catch(() => {});
 
     if (actualUser?.id) {
       getWishlist(actualUser.id)
-        .then(res => {
+        .then((res) => {
           const list = res || [];
           const found = list.some((item: any) => item.productId === prodId);
           setInWishlist(found);
@@ -76,7 +91,9 @@ export default function ProductDetailPage() {
 
     if (product?.variants) {
       const match = product.variants.find((v: any) => {
-        return Object.entries(updated).every(([k, val]) => v.attributes?.[k] === val);
+        return Object.entries(updated).every(
+          ([k, val]) => v.attributes?.[k] === val,
+        );
       });
       setSelectedVariant(match || null);
     }
@@ -84,7 +101,7 @@ export default function ProductDetailPage() {
 
   const handleToggleWishlist = async () => {
     if (!actualUser?.id) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
     try {
@@ -100,11 +117,10 @@ export default function ProductDetailPage() {
 
   const handleAddToCart = async () => {
     if (!actualUser?.id) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
     if (product.variants?.length > 0 && !selectedVariant) {
-      
       return;
     }
     try {
@@ -113,29 +129,34 @@ export default function ProductDetailPage() {
         productId: prodId,
         variantId: selectedVariant?.id,
         quantity,
-        unitPrice: Number(selectedVariant ? selectedVariant.price : product.price),
+        unitPrice: Number(
+          selectedVariant ? selectedVariant.price : product.price,
+        ),
       });
-      router.push('/cart');
+      router.push("/cart");
     } catch {}
   };
 
   const handleBuyNow = async () => {
     if (!actualUser?.id) {
-      router.push('/login');
+      router.push("/login");
       return;
     }
     if (product.variants?.length > 0 && !selectedVariant) {
-      
       return;
     }
     try {
       const res = await getAddresses(actualUser.id);
       const addresses = res || [];
       if (addresses.length === 0) {
-        router.push('/profile?error=address_required');
+        router.push("/profile?error=address_required");
       } else {
-        const variantParam = selectedVariant ? `&variantId=${selectedVariant.id}` : '';
-        router.push(`/checkout?productId=${prodId}&quantity=${quantity}${variantParam}`);
+        const variantParam = selectedVariant
+          ? `&variantId=${selectedVariant.id}`
+          : "";
+        router.push(
+          `/checkout?productId=${prodId}&quantity=${quantity}${variantParam}`,
+        );
       }
     } catch {}
   };
@@ -155,46 +176,79 @@ export default function ProductDetailPage() {
     return (
       <Box>
         <PrimarySearchAppBar />
-        <Typography align="center" sx={{ p: 8 }}>Product not found</Typography>
+        <Typography align="center" sx={{ p: 8 }}>
+          Product not found
+        </Typography>
       </Box>
     );
   }
 
   const sideImages = product.images || [];
   const currentPrice = selectedVariant ? selectedVariant.price : product.price;
-  const currentStock = selectedVariant ? selectedVariant.stockQuantity : product.stockQuantity;
+  const currentStock = selectedVariant
+    ? selectedVariant.stockQuantity
+    : product.stockQuantity;
   const isOutOfStock = currentStock <= 0;
 
-  const averageRating = reviews.length > 0
-    ? (reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length).toFixed(1)
-    : null;
+  const averageRating =
+    reviews.length > 0
+      ? (
+          reviews.reduce((acc, r) => acc + r.rating, 0) / reviews.length
+        ).toFixed(1)
+      : null;
 
   return (
     <Box>
       <PrimarySearchAppBar />
       <Box className={styles.container}>
-        <Box className={styles.productLayout} sx={{ flexDirection: { xs: 'column', md: 'row' } }}>
-          <Box className={styles.leftColumn} sx={{ width: { xs: '100%', md: '40%' } }}>
-            <Box sx={{ display: 'flex', gap: 2 }}>
+        <Box
+          className={styles.productLayout}
+          sx={{ flexDirection: { xs: "column", md: "row" } }}
+        >
+          <Box
+            className={styles.leftColumn}
+            sx={{ width: { xs: "100%", md: "40%" } }}
+          >
+            <Box sx={{ display: "flex", gap: 2 }}>
               <Box className={styles.thumbnailContainer}>
                 {sideImages.map((img: any, i: number) => (
                   <Box
                     key={i}
                     className={styles.thumbnailBox}
-                    onClick={() => setActiveImage(img.imageUrl)}
+                    onClick={() => setActiveImage(img.imageUrl || img)}
                   >
-                    <img src={img.imageUrl} alt="" style={{ width: '100%', height: '100%', objectFit: 'contain' }} />
+                    <img
+                      src={img.imageUrl || img}
+                      alt=""
+                      style={{
+                        width: "100%",
+                        height: "100%",
+                        objectFit: "contain",
+                      }}
+                    />
                   </Box>
                 ))}
               </Box>
 
               <Box className={styles.mainImageContainer}>
-                <img src={activeImage} alt={product.title} style={{ maxHeight: '100%', maxWidth: '100%', objectFit: 'contain' }} />
+                <img
+                  src={activeImage}
+                  alt={product.title || product.product.title}
+                  style={{
+                    maxHeight: "100%",
+                    maxWidth: "100%",
+                    objectFit: "contain",
+                  }}
+                />
                 <IconButton
                   className={styles.favoriteBtn}
                   onClick={handleToggleWishlist}
                 >
-                  {inWishlist ? <FavoriteIcon sx={{ color: 'red' }} /> : <FavoriteBorderIcon />}
+                  {inWishlist ? (
+                    <FavoriteIcon sx={{ color: "red" }} />
+                  ) : (
+                    <FavoriteBorderIcon />
+                  )}
                 </IconButton>
               </Box>
             </Box>
@@ -221,24 +275,38 @@ export default function ProductDetailPage() {
             </Box>
           </Box>
 
-          <Box className={styles.rightColumn} sx={{ width: { xs: '100%', md: '60%' } }}>
+          <Box
+            className={styles.rightColumn}
+            sx={{ width: { xs: "100%", md: "60%" } }}
+          >
             <Typography variant="h5" className={styles.productTitle}>
-              {product.title}
+              {product.title || product.product.title}
             </Typography>
 
             {averageRating && (
-              <Box sx={{ display: 'flex', alignItems: 'center', gap: 1, mb: 1 }}>
-                <Rating value={Number(averageRating)} readOnly size="small" precision={0.1} />
-                <Typography variant="body2" sx={{ fontWeight: 600 }}>{averageRating} / 5</Typography>
-                <Typography variant="caption" sx={{ color: 'text.secondary' }}>({reviews.length} reviews)</Typography>
+              <Box
+                sx={{ display: "flex", alignItems: "center", gap: 1, mb: 1 }}
+              >
+                <Rating
+                  value={Number(averageRating)}
+                  readOnly
+                  size="small"
+                  precision={0.1}
+                />
+                <Typography variant="body2" sx={{ fontWeight: 600 }}>
+                  {averageRating} / 5
+                </Typography>
+                <Typography variant="caption" sx={{ color: "text.secondary" }}>
+                  ({reviews.length} reviews)
+                </Typography>
               </Box>
             )}
-            
+
             <Typography variant="h4" className={styles.productPrice}>
               ₹{Number(currentPrice).toLocaleString()}
             </Typography>
 
-            {Object.keys(attributeGroups).length > 0 && (
+            {/* {Object.keys(attributeGroups).length > 0 && (
               <Box className={styles.variantsSection}>
                 {Object.entries(attributeGroups).map(([key, values]) => (
                   <Box key={key} className={styles.variantGroup}>
@@ -260,17 +328,33 @@ export default function ProductDetailPage() {
                   </Box>
                 ))}
               </Box>
-            )}
+            )} */}
 
             <Box className={styles.qtySection}>
-              <Typography variant="body2" className={styles.qtyTitle}>Quantity:</Typography>
+              <Typography variant="body2" className={styles.qtyTitle}>
+                Quantity:
+              </Typography>
               <Box className={styles.qtyBox}>
-                <Button onClick={() => setQuantity(q => Math.max(1, q - 1))} className={styles.qtyBtn}>-</Button>
+                <Button
+                  onClick={() => setQuantity((q) => Math.max(1, q - 1))}
+                  className={styles.qtyBtn}
+                >
+                  -
+                </Button>
                 <Typography className={styles.qtyValue}>{quantity}</Typography>
-                <Button onClick={() => setQuantity(q => q + 1)} className={styles.qtyBtn}>+</Button>
+                <Button
+                  onClick={() => setQuantity((q) => q + 1)}
+                  className={styles.qtyBtn}
+                >
+                  +
+                </Button>
               </Box>
-              <Typography variant="caption" color={isOutOfStock ? 'error' : 'textSecondary'} sx={{ fontWeight: 600 }}>
-                {isOutOfStock ? 'OUT OF STOCK' : `${currentStock} items left`}
+              <Typography
+                variant="caption"
+                color={isOutOfStock ? "error" : "textSecondary"}
+                sx={{ fontWeight: 600 }}
+              >
+                {isOutOfStock ? "OUT OF STOCK" : `${currentStock} items left`}
               </Typography>
             </Box>
 
@@ -278,32 +362,40 @@ export default function ProductDetailPage() {
               Product Description
             </Typography>
             <Typography variant="body1" className={styles.descContent}>
-              {product.description || 'No description available for this product.'}
+              {product.description ||
+                product.product.description ||
+                "No description available for this product."}
             </Typography>
 
             <Box className={styles.sellerBox}>
-              <Typography variant="body2" className={styles.sellerTitle}>Seller Details</Typography>
+              <Typography variant="body2" className={styles.sellerTitle}>
+                Seller Details
+              </Typography>
               <Typography variant="body1" className={styles.sellerName}>
-                {product.seller?.sellerProfile?.businessName || 'Flipkart Retails'}
+                {product.seller?.sellerProfile?.businessName ||
+                  "Flipkart Retails"}
               </Typography>
             </Box>
 
             {reviews.length > 0 && (
               <Box className={styles.reviewsSection}>
-                <Typography variant="h6" className={styles.reviewsTitle}>Customer Reviews</Typography>
+                <Typography variant="h6" className={styles.reviewsTitle}>
+                  Customer Reviews
+                </Typography>
                 {reviews.map((rev) => (
                   <Box key={rev.id} className={styles.reviewItem}>
                     <Box className={styles.reviewHeader}>
                       <Rating value={rev.rating} readOnly size="small" />
                       <Typography className={styles.reviewerName}>
-                        {rev.user?.customerProfile?.firstName || 'Verified Customer'}
+                        {rev.user?.customerProfile?.firstName ||
+                          "Verified Customer"}
                       </Typography>
                       <Typography className={styles.reviewDate}>
                         {new Date(rev.createdAt).toLocaleDateString()}
                       </Typography>
                     </Box>
                     <Typography className={styles.reviewComment}>
-                      {rev.comment || 'No comments left.'}
+                      {rev.comment || "No comments left."}
                     </Typography>
                   </Box>
                 ))}
