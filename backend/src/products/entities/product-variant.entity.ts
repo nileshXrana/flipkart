@@ -23,8 +23,11 @@ export class ProductVariant {
   @Column({ name: 'stock_quantity', default: 0 })
   stockQuantity!: number;
 
-  @Column({ type: 'jsonb' })
-  attributes!: Record<string, string>;
+  @Column({ type: 'jsonb', nullable: true })
+  attributes?: { key: string; value: string }[] | null;
+
+  @Column({ type: 'jsonb', nullable: true })
+  images?: string[] | null;
 
   @CreateDateColumn({ name: 'created_at' })
   createdAt!: Date;

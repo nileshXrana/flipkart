@@ -6,6 +6,9 @@ import { ProductImage } from './entities/product-image.entity';
 import { Wishlist } from './entities/wishlist.entity';
 import { ProductVariant } from './entities/product-variant.entity';
 import { ProductReview } from './entities/product-review.entity';
+import CreateProductDto from './dto/create-product.dto';
+import { ProductStatusEnum } from 'src/common/enums/erd.enums';
+import ProductVariantDto from './dto/product-variant.dto';
 
 @Injectable()
 export class ProductsService {
@@ -22,20 +25,21 @@ export class ProductsService {
     private readonly productReviewRepository: Repository<ProductReview>,
   ) {}
 
-  async create(data: any) {
+  async create(Product: CreateProductDto) {
     const product = this.productRepository.create({
-      sellerId: data.sellerId,
-      categoryId: data.categoryId,
-      title: data.title,
-      description: data.description,
-      price: data.price,
-      stockQuantity: data.stockQuantity || 0,
-      status: data.status || 'draft',
+      sellerId: Product.sellerId,
+      categoryId: Product.categoryId,
+      title: Product.title,
+      description: Product.description,
+      price: Product.price,
+      stockQuantity: Product.stockQuantity || 0,
+      status: Product.status || ProductStatusEnum.DRAFT,
+      attributes: Product.attributes,
     });
     await this.productRepository.save(product);
 
-    if (data.images && data.images.length > 0) {
-      const imgEntities = data.images.map((url: string, index: number) => {
+    if (Product.images && Product.images.length > 0) {
+      const imgEntities = Product.images.map((url: string, index: number) => {
         return this.productImageRepository.create({
           productId: product.id,
           imageUrl: url,
@@ -45,6 +49,22 @@ export class ProductsService {
       });
       await this.productImageRepository.save(imgEntities);
     }
+
+    if (Product.variants && Product.variants.length > 0) {
+      const variantEntities = Product.variants.map(
+        (variant: ProductVariantDto) => {
+          return this.productVariantRepository.create({
+            productId: product.id,
+            price: variant.price,
+            stockQuantity: variant.stockQuantity,
+            attributes: variant.attributes || null,
+            images: variant.images || null,
+          });
+        },
+      );
+      await this.productVariantRepository.save(variantEntities);
+    }
+
     return this.findOne(product.id);
   }
 

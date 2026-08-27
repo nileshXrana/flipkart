@@ -38,19 +38,6 @@
   margin-bottom: 24px;
 }
 
-.catalogLayout {
-  display: flex;
-  gap: 24px;
-}
-
-.catalogLeft {
-  width: 60%;
-}
-
-.catalogRight {
-  width: 40%;
-}
-
 .cardTitle {
   padding: 16px;
   border-bottom: 1px solid #f0f0f0;

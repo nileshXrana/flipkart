@@ -1,40 +1,43 @@
-import {
-  IsNotEmpty,
-  IsNumber,
-  IsOptional,
-  IsString,
-} from 'class-validator';
+import { IsNotEmpty, IsNumber, IsOptional, IsString } from 'class-validator';
+import ProductVariantDto from './product-variant.dto';
+import { ProductStatusEnum } from 'src/common/enums/erd.enums';
 
 export default class CreateProductDto {
-    @IsString()
-    @IsNotEmpty()
-    title!: string;
-    
-    @IsString()
-    @IsNotEmpty()
-    description!: string;
+  @IsString()
+  @IsNotEmpty()
+  title!: string;
 
-    @IsNumber()
-    @IsNotEmpty()
-    price!: number;
+  @IsString()
+  @IsNotEmpty()
+  description!: string;
 
-    @IsNumber()
-    @IsNotEmpty()
-    stockQuantity!: number;
+  @IsNumber()
+  @IsNotEmpty()
+  price!: number;
 
-    @IsString()
-    @IsNotEmpty()
-    categoryId!: string;
+  @IsNumber()
+  @IsNotEmpty()
+  stockQuantity!: number;
 
-    @IsString()
-    @IsNotEmpty()
-    status!: string;
+  @IsString()
+  @IsNotEmpty()
+  categoryId!: string;
 
-    @IsString()
-    @IsNotEmpty()
-    sellerId!: string;
-    
-    @IsOptional()
-    @IsString({ each: true })
-    images!: string[];
+  @IsString()
+  @IsNotEmpty()
+  status!: ProductStatusEnum;
+
+  @IsString()
+  @IsNotEmpty()
+  sellerId!: string;
+
+  @IsOptional()
+  @IsString({ each: true })
+  images?: string[];
+
+  @IsOptional()
+  attributes?: { key: string; value: string }[];
+
+  @IsOptional()
+  variants?: ProductVariantDto[];
 }

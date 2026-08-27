@@ -43,6 +43,11 @@ export class CreateProducts1724000010000 implements MigrationInterface {
             default: 0,
           },
           {
+            name: 'attributes',
+            type: 'jsonb',
+            isNullable: true,
+          },
+          {
             name: 'status',
             type: 'varchar',
             length: '50',

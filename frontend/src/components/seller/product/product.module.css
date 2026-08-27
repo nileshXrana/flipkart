@@ -1,0 +1,106 @@
+.addProductForm {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.cardTitle {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cardTitleText {
+  font-weight: 600;
+}
+
+.formField {
+  margin-bottom: 16px !important;
+}
+
+.imageUploadGroup {
+  margin-bottom: 24px;
+  display: flex;
+  flex-direction: column;
+}
+
+.imagePreviewContainer {
+  display: flex;
+  gap: 16px;
+  flex-wrap: wrap;
+  margin-top: 16px;
+}
+
+.imageBox {
+  position: relative;
+  width: 100px;
+  height: 100px;
+  border-radius: 8px;
+  overflow: hidden;
+  border: 1px solid #e5e7eb;
+  background-color: #f3f4f6;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px;
+}
+
+.uploadedImage {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+}
+
+.removeImageBtn {
+  position: absolute !important;
+  top: 2px;
+  right: 2px;
+  min-width: 10px !important;
+  width: 20px;
+  height: 20px;
+  background-color: rgba(0, 0, 0, 0.6) !important;
+  color: white !important;
+  border-radius: 50% !important;
+  font-size: 12px !important;
+  padding: 0 !important;
+}
+
+.removeImageBtn:hover {
+  background-color: rgba(0, 0, 0, 0.8) !important;
+}
+
+.variantsTitle {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-weight: 500 !important;
+}
+
+.variantAttributesRow {
+  display: flex;
+  justify-content: flex-end;
+}
+
+.variantAttributesBox {
+  display: flex;
+  gap: 16px;
+}
+
+.addProductForm {
+  width: 100%;
+  margin: 0 auto;
+}
+
+.variantLabel {
+  font-weight: 500 !important;
+  text-decoration: underline;
+}
+
+.formActions {
+  display: flex;
+  gap: 16px;
+}
+
+.submitBtn {
+  background-color: #fb641b !important;
+  color: #fff !important;
+  font-weight: 600 !important;
+}

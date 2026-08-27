@@ -1,0 +1,41 @@
+.earningsRow {
+  display: flex;
+  gap: 24px;
+}
+
+.earningsCardCol {
+  width: 30%;
+}
+
+.earningsCard {
+  text-align: center;
+  padding: 32px;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+}
+
+.earningsLabel {
+  color: #666;
+  font-weight: 600;
+}
+
+.earningsVal {
+  color: green;
+  font-weight: 700;
+  margin-top: 16px;
+}
+
+.earningsLeftCol {
+  width: 70%;
+}
+
+.cardTitle {
+  padding: 16px;
+  border-bottom: 1px solid #f0f0f0;
+}
+
+.cardTitleText {
+  font-weight: 600;
+}

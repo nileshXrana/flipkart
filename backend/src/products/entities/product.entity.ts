@@ -29,8 +29,8 @@ export class Product {
   @Column({ length: 255 })
   title!: string;
 
-  @Column({ type: 'text', nullable: true })
-  description?: string;
+  @Column({ type: 'text' })
+  description!: string;
 
   @Column({ type: 'decimal', precision: 12, scale: 2 })
   price!: number;
@@ -40,6 +40,9 @@ export class Product {
 
   @Column({ name: 'stock_quantity', default: 0 })
   stockQuantity!: number;
+
+  @Column({ type: 'jsonb', nullable: true })
+  attributes?: { key: string; value: string }[];
 
   @Column({
     type: 'enum',

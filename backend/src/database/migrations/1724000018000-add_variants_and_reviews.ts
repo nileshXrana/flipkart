@@ -1,4 +1,10 @@
-import { MigrationInterface, QueryRunner, Table, TableForeignKey, TableColumn } from 'typeorm';
+import {
+  MigrationInterface,
+  QueryRunner,
+  Table,
+  TableForeignKey,
+  TableColumn,
+} from 'typeorm';
 
 export class AddVariantsAndReviews1724000018000 implements MigrationInterface {
   public async up(queryRunner: QueryRunner): Promise<void> {
@@ -31,6 +37,12 @@ export class AddVariantsAndReviews1724000018000 implements MigrationInterface {
           {
             name: 'attributes',
             type: 'jsonb',
+            isNullable: true,
+          },
+          {
+            name: 'images',
+            type: 'jsonb',
+            isNullable: true,
           },
           {
             name: 'created_at',
@@ -187,12 +199,24 @@ export class AddVariantsAndReviews1724000018000 implements MigrationInterface {
     await queryRunner.dropForeignKey('cart_items', 'FK_CART_ITEMS_VARIANT');
     await queryRunner.dropColumn('cart_items', 'variant_id');
 
-    await queryRunner.dropForeignKey('product_reviews', 'FK_PRODUCT_REVIEWS_ORDER');
-    await queryRunner.dropForeignKey('product_reviews', 'FK_PRODUCT_REVIEWS_USER');
-    await queryRunner.dropForeignKey('product_reviews', 'FK_PRODUCT_REVIEWS_PRODUCT');
+    await queryRunner.dropForeignKey(
+      'product_reviews',
+      'FK_PRODUCT_REVIEWS_ORDER',
+    );
+    await queryRunner.dropForeignKey(
+      'product_reviews',
+      'FK_PRODUCT_REVIEWS_USER',
+    );
+    await queryRunner.dropForeignKey(
+      'product_reviews',
+      'FK_PRODUCT_REVIEWS_PRODUCT',
+    );
     await queryRunner.dropTable('product_reviews');
 
-    await queryRunner.dropForeignKey('product_variants', 'FK_PRODUCT_VARIANTS_PRODUCT');
+    await queryRunner.dropForeignKey(
+      'product_variants',
+      'FK_PRODUCT_VARIANTS_PRODUCT',
+    );
     await queryRunner.dropTable('product_variants');
   }
 }
