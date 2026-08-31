@@ -24,6 +24,7 @@ import {
 import { addToCart } from "@/services/cart.service";
 import { getAddresses } from "@/services/address.service";
 import styles from "./product-detail.module.css";
+import Image from "next/image";
 
 export default function ProductDetailPage() {
   const params = useParams();
@@ -120,9 +121,9 @@ export default function ProductDetailPage() {
       router.push("/login");
       return;
     }
-    if (product.variants?.length > 0 && !selectedVariant) {
-      return;
-    }
+    // if (product.variants?.length > 0 && !selectedVariant) {
+    //   return;
+    // }
     try {
       await addToCart({
         userId: actualUser.id,
@@ -134,7 +135,9 @@ export default function ProductDetailPage() {
         ),
       });
       router.push("/cart");
-    } catch {}
+    } catch (error) {
+      console.error("Error adding to cart:", error);
+    }
   };
 
   const handleBuyNow = async () => {
@@ -306,30 +309,6 @@ export default function ProductDetailPage() {
               ₹{Number(currentPrice).toLocaleString()}
             </Typography>
 
-            {/* {Object.keys(attributeGroups).length > 0 && (
-              <Box className={styles.variantsSection}>
-                {Object.entries(attributeGroups).map(([key, values]) => (
-                  <Box key={key} className={styles.variantGroup}>
-                    <Typography className={styles.variantGroupLabel}>{key}:</Typography>
-                    <Box className={styles.chipsContainer}>
-                      {values.map((val) => {
-                        const isSelected = selectedAttributes[key] === val;
-                        return (
-                          <Box
-                            key={val}
-                            className={`${styles.variantChip} ${isSelected ? styles.variantChipSelected : ''}`}
-                            onClick={() => handleSelectAttribute(key, val)}
-                          >
-                            {val}
-                          </Box>
-                        );
-                      })}
-                    </Box>
-                  </Box>
-                ))}
-              </Box>
-            )} */}
-
             <Box className={styles.qtySection}>
               <Typography variant="body2" className={styles.qtyTitle}>
                 Quantity:
@@ -356,6 +335,99 @@ export default function ProductDetailPage() {
               >
                 {isOutOfStock ? "OUT OF STOCK" : `${currentStock} items left`}
               </Typography>
+            </Box>
+
+            <Box className={styles.attributesSection}>
+              {product.attributes &&
+                product.attributes.map(
+                  (attr: { key: string; value: string }, index: number) => (
+                    <Box key={index} className={styles.attributeItem}>
+                      <Typography variant="body2" className={styles.attrTitle}>
+                        {attr.key}: {attr.value}
+                      </Typography>
+                    </Box>
+                  ),
+                )}
+            </Box>
+
+            <Box className={styles.variantsSection}>
+              {product.product && (
+                <Box className={styles.variantsSection}>
+                  <Box
+                    className={styles.variantBox}
+                    onClick={() =>
+                      router.push(`/products/${product.product.id}`)
+                    }
+                  >
+                    <Image
+                      src={product.product.images[0].imageUrl}
+                      alt="variant_image"
+                      width={50}
+                      height={50}
+                    />
+                    <Box className={styles.variantAttribute}>
+                      {product.product.attributes[0].value}
+                    </Box>
+                    <Box className={styles.variantAttribute}>
+                      {product.product.attributes[1].value}
+                    </Box>
+                  </Box>
+                </Box>
+              )}
+              {product.product?.variants && (
+                <Box className={styles.variantsSection}>
+                  {product.product.variants.map((variant: any) =>
+                    product.id === variant.id ? null : (
+                      <Box
+                        className={styles.variantBox}
+                        key={variant.id}
+                        onClick={() => router.push(`/products/${variant.id}`)}
+                      >
+                        <Image
+                          key={variant.id}
+                          src={variant.images[0]}
+                          alt="variant_image"
+                          width={50}
+                          height={50}
+                        />
+                        <Box className={styles.variantAttribute}>
+                          {variant.attributes[0].value}
+                        </Box>
+                        <Box className={styles.variantAttribute}>
+                          {variant.attributes[1].value}
+                        </Box>
+                      </Box>
+                    ),
+                  )}
+                </Box>
+              )}
+              {product.variants && (
+                <Box className={styles.variantsSection}>
+                  {product.variants.map((variant: any) =>
+                    product.id === variant.id ? null : (
+                      <Box
+                        className={styles.variantBox}
+                        key={variant.id}
+                        onClick={() => router.push(`/products/${variant.id}`)}
+                      >
+                        <Image
+                          key={variant.id}
+                          src={variant.images[0]}
+                          alt="variant_image"
+                          width={50}
+                          height={50}
+                        />
+                        <Box className={styles.variantAttribute}>
+                          {variant.attributes[0].value}
+                        </Box>
+                        <Box className={styles.variantAttribute}>
+                          {variant.attributes[1].value}
+                        </Box>
+                      </Box>
+                    ),
+                  )}
+                </Box>
+              )}
             </Box>
 
             <Typography variant="body2" className={styles.descTitle}>

@@ -46,11 +46,10 @@
 }
 
 .favoriteBtn {
-  position: absolute;
+  position: absolute !important;
   top: 8px;
   right: 8px;
   background-color: #fff;
-  box-shadow: 0 2px 4px rgba(0,0,0,0.1);
 }
 
 .actionsContainer {
@@ -239,4 +238,29 @@
   margin-top: 8px;
   font-size: 14px;
   color: #212121;
+}
+
+.attributesSection {
+  margin-bottom: 24px;
+}
+
+.variantsSection {
+  display: flex;
+  gap: 16px;
+  
+}
+
+.variantBox {
+  border: 1px solid #f0f0f0;
+  padding: 12px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.variantAttribute {
+  font-size: 12px;
+  color: #666;
+  margin-top: 4px;
+  display: flex;
+  justify-content: center;
 }
